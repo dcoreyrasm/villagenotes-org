@@ -1088,3 +1088,10 @@ section.vn-scholarships-section:has(.vn-scholarships[hidden]) { display:none; }
 .vn-updates-section .vn-lang label { color:var(--muted); }
 .vn-updates-section .vn-lang select { color:var(--cream); background:var(--bg2); border-color:var(--line); }
 .vn-submit-section .vn-lang { margin-top:0; }
+
+/* Contact page (villagenotes.org/contact/) */
+section.vn-contact-section { padding:3.5rem 0 4rem; }
+.vn-contact-wrap { max-width:720px; }
+.vn-optional { font-weight:400; text-transform:none; letter-spacing:0; color:var(--muted); }
+.vn-contact-note { margin-top:1.75rem; font-size:.95rem; color:var(--muted); line-height:1.7; }
+.vn-contact-note a { color:var(--coral); }

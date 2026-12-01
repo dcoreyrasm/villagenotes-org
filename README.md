@@ -16,6 +16,7 @@ The Village Notes page, served at https://villagenotes.org.
 | `/need-help-now/` | Crisis and urgent support numbers |
 | `/add-a-resource/` | How to add a listing, with the Submit a Resource and Suggest a Correction buttons |
 | `/updates/` | The Village Notes updates email signup |
+| `/contact/` | Contact form. Posts to the same Formspree form as daricecorey.com/contact.html (Darice Corey, LLC inbox), with "Village Notes:" reasons and its own subject line. `?reason=correction` preselects "Correct or update a listing". |
 
 The "Need help now?" box is on both `/` and `/need-help-now/`. If the numbers change, change both.
 
