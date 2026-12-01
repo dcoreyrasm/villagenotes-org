@@ -1073,3 +1073,6 @@ section.vn-scholarships-section:has(.vn-scholarships[hidden]) { display:none; }
 .vn-hero-follow .vn-social-link:hover, .vn-hero-follow .vn-social-link:focus-visible { color:#c084fc; border-color:#c084fc; background:rgba(192,132,252,.12); }
 .vn-updates-follow { margin-top:2rem; max-width:560px; }
 .vn-updates-follow-label { margin:0 0 .75rem; line-height:1.6; color:var(--muted); }
+
+/* villagenotes.org navigation: in-page links land below the fixed header. */
+#find-help, #help-now, #add-resource, #vn-about, #vn-updates { scroll-margin-top: calc(var(--header-h, 4.5rem) + 1rem); }
