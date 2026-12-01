@@ -46,8 +46,8 @@
        browsers that support SVG prefer it, so an added PNG would never win. -->
   <link rel="icon" type="image/png" sizes="180x180" href="/village-notes-icon.png" />
   <link rel="apple-touch-icon" href="/village-notes-icon.png" />
-  <link rel="stylesheet" href="/styles.css?v=202612011730" />
-  <link rel="stylesheet" href="/village-notes.css?v=202612011730" />
+  <link rel="stylesheet" href="/styles.css?v=202612011800" />
+  <link rel="stylesheet" href="/village-notes.css?v=202612011800" />
   <!-- Microsoft Clarity -->
   <script type="text/javascript">if(!window.__daOptOut){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xdrtc0i2un");}</script>
 </head>
@@ -65,14 +65,14 @@
     <a class="nav-name" href="/" aria-label="Village Notes, home"><img class="nav-mark" src="/village-notes-icon.png" alt="" width="34" height="34" /><span>Village Notes</span></a>
     <div class="nav-right">
       <ul class="nav-links" id="nav-links">
-        <li><a class="nav-top" href="#find-help">Find Help</a></li>
-        <li><a class="nav-top" href="#help-now">Need Help Now</a></li>
-        <li><a class="nav-top" href="#vn-about">About</a></li>
+        <li><a class="nav-top active" href="/" aria-current="page">Find Help</a></li>
+        <li><a class="nav-top" href="/need-help-now/">Need Help Now</a></li>
+        <li><a class="nav-top" href="/about/">About</a></li>
         <li class="nav-group">
           <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-sub-connect">Connect</button>
           <ul class="nav-sub" id="nav-sub-connect" hidden>
             <li><a href="https://www.daricecorey.com/contact.html">Contact</a></li>
-            <li><a href="#vn-updates">Get Updates</a></li>
+            <li><a href="/updates/">Get Updates</a></li>
             <li><a href="https://www.instagram.com/villagenotesct/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in new tab)">Instagram</a></li>
             <li><a href="https://www.threads.com/@villagenotesct" target="_blank" rel="noopener noreferrer" aria-label="Threads (opens in new tab)">Threads</a></li>
           </ul>
@@ -82,7 +82,7 @@
         <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <a href="#add-resource" class="nav-cta">Add a Resource</a>
+      <a href="/add-a-resource/" class="nav-cta">Add a Resource</a>
       <button type="button" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links" onclick="toggleNav(this)">
         <span></span><span></span><span></span>
       </button>
@@ -116,30 +116,6 @@
       document.addEventListener('click', function (e) {
         if (!e.target.closest('nav[aria-label="Main navigation"]')) closeGroups();
       });
-      // In-page links: close the phone menu, and open a folded section
-      // (like About) so the link lands on its content, not a closed bar.
-      Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Main navigation"] a[href^="#"], footer a[href^="#"]'), function (a) {
-        a.addEventListener('click', function (e) {
-          var t = document.getElementById(a.getAttribute('href').slice(1));
-          if (!t) return;
-          if (t.tagName === 'DETAILS') t.open = true;
-          // The search strip stays pinned under the header once you pass it,
-          // so leave room for it too when the target sits below it.
-          e.preventDefault();
-          var nav = document.querySelector('nav[aria-label="Main navigation"]');
-          var bar = document.querySelector('.vn-searchbar-section');
-          var offset = nav ? nav.offsetHeight : 0;
-          if (bar && t !== bar && bar.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) offset += bar.offsetHeight;
-          var y = t.getBoundingClientRect().top + window.pageYOffset - offset - 12;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-          if (history.replaceState) history.replaceState(null, '', '#' + t.id);
-          closeGroups();
-          if (menu.classList.contains('open')) {
-            var btn = document.querySelector('.nav-toggle');
-            if (btn) window.toggleNav(btn);
-          }
-        });
-      });
       var themeBtn = document.getElementById('theme-toggle');
       var mq = window.matchMedia('(prefers-color-scheme: light)');
       function current() {
@@ -166,9 +142,7 @@
   </script>
 
 
-  <main id="main-content">
-
-    <div class="vn-hero">
+  <main id="main-content">    <div class="vn-hero">
       <div class="container">
         <!-- Language / Idioma. The page loads nothing from Google until a
              visitor picks a language here. The choice is kept in Google's
@@ -202,7 +176,7 @@
                alt="Village Notes: Connecticut Care Directory. People, resources, stronger communities." />
         </h1>
         <p class="vn-hero-lede">This is a searchable list of childcare, camps, high schools and teen programs, elder care, pet care, food assistance, and free and low-cost health and dental care across Connecticut, built from official state listings and public sources. Families and caregivers add what those records leave out: the hours a place is really open, how long the waitlist runs, and what it costs. Search it, filter it, and add what you know.</p>
-        <p class="vn-hero-signup">Want to hear when new resources and dates are added? <a href="#vn-updates">Get Village Notes updates</a>.</p>
+        <p class="vn-hero-signup">Want to hear when new resources and dates are added? <a href="/updates/">Get Village Notes updates</a>.</p>
         <div class="vn-hero-signup">
 
 
@@ -213,23 +187,23 @@
 <script>
 (function () {
   var SESSIONS = [
-    { start: '2026-11-22T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 1: Getting Started with Claude', when: 'Sunday, November 22, 2:00 to 3:00 PM Eastern', url: '/claude-for-beginners.html' },
-    { start: '2026-12-03T19:00:00-05:00', series: 'AI for Beginners', part: 'Part 4: Making ChatGPT Work for You, Safely', when: 'Thursday, December 3, 7:00 to 8:00 PM Eastern', url: '/ai-for-beginners.html' },
-    { start: '2026-12-06T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 2: Having a Real Conversation with Claude', when: 'Sunday, December 6, 2:00 to 3:00 PM Eastern', url: '/claude-for-beginners.html' },
-    { start: '2026-12-20T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 3: Putting Claude to Work in Everyday Life', when: 'Sunday, December 20, 2:00 to 3:00 PM Eastern', url: '/claude-for-beginners.html' },
-    { start: '2027-01-03T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 1: Build Your Business Workspace and Brand Voice', when: 'Sunday, January 3, 7:00 to 8:30 PM Eastern', url: '/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
-    { start: '2027-01-10T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 4: Making Claude Work for You, Safely', when: 'Sunday, January 10, 2:00 to 3:00 PM Eastern', url: '/claude-for-beginners.html' },
-    { start: '2027-01-10T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 2: Launch Your Website for the Cost of a Domain', when: 'Sunday, January 10, 7:00 to 8:30 PM Eastern', url: '/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
-    { start: '2027-01-17T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 3: Get Paid and Grow Your Email List', when: 'Sunday, January 17, 7:00 to 8:30 PM Eastern', url: '/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
-    { start: '2027-01-31T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 1: Getting Started with Gemini', when: 'Sunday, January 31, 2:00 to 3:00 PM Eastern', url: '/gemini-for-beginners.html' },
-    { start: '2027-01-31T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 4: Put Your Business on Autopilot', when: 'Sunday, January 31, 7:00 to 8:30 PM Eastern', url: '/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
-    { start: '2027-02-04T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 1: Getting Started with Copilot', when: 'Thursday, February 4, 7:00 to 8:00 PM Eastern', url: '/copilot-for-beginners.html' },
-    { start: '2027-02-07T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 2: Having a Real Conversation with Gemini', when: 'Sunday, February 7, 2:00 to 3:00 PM Eastern', url: '/gemini-for-beginners.html' },
-    { start: '2027-02-11T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 2: Having a Real Conversation with Copilot', when: 'Thursday, February 11, 7:00 to 8:00 PM Eastern', url: '/copilot-for-beginners.html' },
-    { start: '2027-02-18T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 3: Putting Copilot to Work in Word, Excel, and Outlook', when: 'Thursday, February 18, 7:00 to 8:00 PM Eastern', url: '/copilot-for-beginners.html' },
-    { start: '2027-02-21T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 3: Your Research Assistant, Gemini Notebook', when: 'Sunday, February 21, 2:00 to 3:00 PM Eastern', url: '/gemini-for-beginners.html' },
-    { start: '2027-02-25T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 4: Making Copilot Work for You, Safely', when: 'Thursday, February 25, 7:00 to 8:00 PM Eastern', url: '/copilot-for-beginners.html' },
-    { start: '2027-02-28T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 4: Making Gemini Work for You, Safely', when: 'Sunday, February 28, 2:00 to 3:00 PM Eastern', url: '/gemini-for-beginners.html' }
+    { start: '2026-11-22T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 1: Getting Started with Claude', when: 'Sunday, November 22, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/claude-for-beginners.html' },
+    { start: '2026-12-03T19:00:00-05:00', series: 'AI for Beginners', part: 'Part 4: Making ChatGPT Work for You, Safely', when: 'Thursday, December 3, 7:00 to 8:00 PM Eastern', url: 'https://www.daricecorey.com/ai-for-beginners.html' },
+    { start: '2026-12-06T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 2: Having a Real Conversation with Claude', when: 'Sunday, December 6, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/claude-for-beginners.html' },
+    { start: '2026-12-20T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 3: Putting Claude to Work in Everyday Life', when: 'Sunday, December 20, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/claude-for-beginners.html' },
+    { start: '2027-01-03T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 1: Build Your Business Workspace and Brand Voice', when: 'Sunday, January 3, 7:00 to 8:30 PM Eastern', url: 'https://www.daricecorey.com/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
+    { start: '2027-01-10T14:00:00-05:00', series: 'Claude for Beginners', part: 'Part 4: Making Claude Work for You, Safely', when: 'Sunday, January 10, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/claude-for-beginners.html' },
+    { start: '2027-01-10T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 2: Launch Your Website for the Cost of a Domain', when: 'Sunday, January 10, 7:00 to 8:30 PM Eastern', url: 'https://www.daricecorey.com/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
+    { start: '2027-01-17T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 3: Get Paid and Grow Your Email List', when: 'Sunday, January 17, 7:00 to 8:30 PM Eastern', url: 'https://www.daricecorey.com/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
+    { start: '2027-01-31T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 1: Getting Started with Gemini', when: 'Sunday, January 31, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/gemini-for-beginners.html' },
+    { start: '2027-01-31T19:00:00-05:00', series: 'Put Claude to Work in Your Business', part: 'Part 4: Put Your Business on Autopilot', when: 'Sunday, January 31, 7:00 to 8:30 PM Eastern', url: 'https://www.daricecorey.com/put-claude-to-work.html', price: '$95 per part, or $297 for the full course' },
+    { start: '2027-02-04T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 1: Getting Started with Copilot', when: 'Thursday, February 4, 7:00 to 8:00 PM Eastern', url: 'https://www.daricecorey.com/copilot-for-beginners.html' },
+    { start: '2027-02-07T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 2: Having a Real Conversation with Gemini', when: 'Sunday, February 7, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/gemini-for-beginners.html' },
+    { start: '2027-02-11T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 2: Having a Real Conversation with Copilot', when: 'Thursday, February 11, 7:00 to 8:00 PM Eastern', url: 'https://www.daricecorey.com/copilot-for-beginners.html' },
+    { start: '2027-02-18T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 3: Putting Copilot to Work in Word, Excel, and Outlook', when: 'Thursday, February 18, 7:00 to 8:00 PM Eastern', url: 'https://www.daricecorey.com/copilot-for-beginners.html' },
+    { start: '2027-02-21T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 3: Your Research Assistant, Gemini Notebook', when: 'Sunday, February 21, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/gemini-for-beginners.html' },
+    { start: '2027-02-25T19:00:00-05:00', series: 'Copilot for Beginners', part: 'Part 4: Making Copilot Work for You, Safely', when: 'Thursday, February 25, 7:00 to 8:00 PM Eastern', url: 'https://www.daricecorey.com/copilot-for-beginners.html' },
+    { start: '2027-02-28T14:00:00-05:00', series: 'Gemini for Beginners', part: 'Part 4: Making Gemini Work for You, Safely', when: 'Sunday, February 28, 2:00 to 3:00 PM Eastern', url: 'https://www.daricecorey.com/gemini-for-beginners.html' }
   ];
   var box = document.getElementById('uw-line-vn');
   if (!box) return;
@@ -252,7 +226,7 @@
     p.appendChild(document.createTextNode(s.series + ', ' + s.part.split(':')[0] + ', ' + s.when + ' on Zoom. '));
     p.appendChild(el('a', { href: s.url, style: 'color:var(--coral);' }, 'Register'));
     p.appendChild(document.createTextNode(' · '));
-    p.appendChild(el('a', { href: '/classes.html', style: 'color:var(--coral);' }, 'See all classes'));
+    p.appendChild(el('a', { href: 'https://www.daricecorey.com/classes.html', style: 'color:var(--coral);' }, 'See all classes'));
     box.appendChild(p);
     return;
   }
@@ -286,55 +260,6 @@
         </div>
       </div>
     </div>
-
-    <!-- About, moved to the top and kept small: who this is for and why it
-         exists, before the search. On a phone "Why this exists" is one line
-         that opens; on a wide screen it starts open. -->
-    <section class="vn-intro-section" aria-label="About Village Notes">
-      <div class="container">
-        <!-- One collapsible block for both parts. Open on a wide screen;
-             on a phone it starts closed so the search is close to the top. -->
-        <details class="vn-about" id="vn-about">
-          <summary><span class="vn-about-title">About Village Notes</span><span class="vn-about-hint">Support for your whole household, and why this exists</span></summary>
-          <div class="vn-intro">
-            <div class="vn-household">
-          <a class="vn-household-img" href="/family-resource-guide.jpg" aria-label="Open the Village Notes family resource guide, full size">
-            <img src="/family-resource-guide.jpg" width="1122" height="1402" alt="Village Notes, created by Darice Corey. Connecticut resources for families and caregivers: childcare and camps; high schools and teen programs; elder care; pet care; food assistance; disability and accessibility support; transportation and financial help; scholarships for Connecticut students. Free newsletter updates cover new resources, registration openings, open houses, and upcoming dates." />
-          </a>
-          <div class="vn-household-text">
-            <h2 class="vn-intro-heading" id="vn-resource-guide-heading">Support for your whole household</h2>
-            <p>I created Village Notes from a need in my own family, starting years ago when I was looking for childcare resources for my children. Over time, I have seen that it takes a village to care for our entire families and loved ones.</p>
-            <p><a href="#vn-updates">Sign up for free Village Notes updates</a></p>
-          </div>
-        </div>
-            <div class="vn-why">
-              <h2 class="vn-intro-heading" id="vn-about-heading">Why this exists: the gap official directories don&rsquo;t fill</h2>
-          <div class="vn-why-grid">
-                <div class="vn-why-item">
-                  <h3>Real hours, not listed hours</h3>
-                  <p>State and hospital directories publish a phone number and an address. They rarely say when a place is actually open, whether the office hours match the care hours, or who picks up after five.</p>
-                </div>
-                <div class="vn-why-item">
-                  <h3>Honest waitlist timelines</h3>
-                  <p>&ldquo;Contact us for availability&rdquo; tells a family nothing. What helps is someone saying they applied in March and got a spot in November. That is the kind of note this directory collects.</p>
-                </div>
-                <div class="vn-why-item">
-                  <h3>Everyone a household looks after</h3>
-                  <p>Families caring for young children and those caring for aging parents are often the same people, and plenty of them are looking after an animal too. Childcare, elder care and pet care sit in one place here instead of across three separate systems, because the week they all go wrong is the same week.</p>
-                </div>
-                <div class="vn-why-item">
-                  <h3>Two sources, clearly marked</h3>
-                  <p>The baseline comes from official state and public records, so the list covers towns nobody has written about yet. The detail comes from families and caregivers. Every card names where it came from, and several people can add a note to the same place.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </details>
-        <script>
-          try { if (window.matchMedia('(min-width: 900px)').matches) document.getElementById('vn-about').open = true; } catch (e) {}
-        </script>
-      </div>
-    </section>
 
     <!-- Need help now: crisis numbers above the search. The three most-used
          lines are always visible; the rest open with one tap. Numbers checked
@@ -683,125 +608,6 @@
       </div>
     </section>
 
-    <section class="vn-submit-section" id="add-resource" aria-labelledby="vn-submit-heading">
-      <div class="container">
-        <p class="section-label" style="color:var(--coral);">Add to the Directory</p>
-        <h2 class="section-heading" id="vn-submit-heading" style="color:#fff;">Know a place that belongs here?</h2>
-        <p class="vn-submit-lede">This directory is only as good as what people are willing to write down. What you learned firsthand is the detail no official listing carries, so add it for the next family.</p>
-
-        <div class="vn-submit-grid">
-          <div class="vn-submit-block">
-            <h3>What helps most</h3>
-            <p>The most useful notes cover the hours a place is actually open (not the ones on the website), how long you waited, what you paid, and whether anyone picked up the phone.</p>
-          </div>
-          <div class="vn-submit-block">
-            <h3>You do not need the whole picture</h3>
-            <p>A name, a town, and one honest note is a useful entry. Leave anything you are unsure about blank rather than guessing.</p>
-          </div>
-          <div class="vn-submit-block">
-            <h3>Everything is reviewed first</h3>
-            <p>Submissions are held until a person reads them. Nothing appears on this page automatically, and you can submit anonymously.</p>
-          </div>
-          <div class="vn-submit-block">
-            <h3>Duplicates are welcome</h3>
-            <p>If a place is already listed, add yours anyway. Two families describing the same waitlist differently is more useful than one, not a mistake to clean up.</p>
-          </div>
-        </div>
-
-        <!-- The form URL is written here rather than left to script.js to set,
-             so the button is correct in the markup itself: it works before the
-             script runs, if the script fails, and for anyone holding a cached
-             copy of it. script.js keeps FORM_URL for the empty-state link,
-             which has to build a prefill at runtime. Change both together. -->
-        <div class="vn-submit-cta">
-          <a href="https://airtable.com/appxUByKs5ULrDZQp/pagofYquo4QHUjcQG/form"
-             class="btn-primary" target="_blank" rel="noopener noreferrer">Submit a Resource</a>
-          <a href="https://www.daricecorey.com/contact.html" class="btn-ghost vn-btn-on-dark">Suggest a Correction</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Village Notes updates signup. Posts to the MailerLite form
-         "Village Notes Updates Signup" (group: Village Notes Updates) using
-         the same no-reload pattern as the Workshop Updates form on
-         ai-for-beginners.html. MailerLite sends a confirmation email first
-         (double opt-in), so nobody is added without confirming. -->
-    <section class="vn-updates-section" id="vn-updates" aria-labelledby="vn-updates-heading">
-      <div class="container">
-        <p class="section-label">Stay in the Loop</p>
-        <h2 class="section-heading" id="vn-updates-heading">Get <span class="pop-mark">Village Notes updates</span>.</h2>
-        <p class="section-sub">I'll email you when new resources are added and when important dates, like registration openings and open houses, are coming up.</p>
-        <ul class="pop-pills" aria-label="What the updates cover">
-          <li class="pop-pill teal">New resources</li>
-          <li class="pop-pill gold">Registration openings</li>
-          <li class="pop-pill rose">Open houses and dates</li>
-        </ul>
-        <form id="vnu-signup-form" class="contact-form list-signup" novalidate aria-label="Email signup">
-  <div class="form-row">
-    <div class="form-group"><label for="vnu-name">First Name</label><input type="text" id="vnu-name" autocomplete="given-name" placeholder="Jane" /></div>
-    <div class="form-group"><label for="vnu-last">Last Name or Initial</label><input type="text" id="vnu-last" autocomplete="family-name" placeholder="D." /></div>
-  </div>
-  <div class="form-group"><label for="vnu-email">Email</label><input type="email" id="vnu-email" autocomplete="email" placeholder="jane@example.com" required aria-required="true" /></div>
-  <fieldset class="list-signup-choices">
-    <legend>Choose what you'd like to receive</legend>
-    <label class="list-signup-option coral"><input type="checkbox" name="list" value="191436005966873982" /> <span><strong>Darice on AI</strong><span class="list-signup-desc">my weekly newsletter on using AI well</span></span></label>
-    <label class="list-signup-option gold"><input type="checkbox" name="list" value="201713282076116487" /> <span><strong>Workshop Updates</strong><span class="list-signup-desc">new workshop dates and offerings</span></span></label>
-    <label class="list-signup-option teal"><input type="checkbox" name="list" value="198311500140512479" /> <span><strong>Darice's Community AI</strong><span class="list-signup-desc">weekly picks from the Community AI directory</span></span></label>
-    <label class="list-signup-option rose"><input type="checkbox" name="list" value="202322533642405434" checked /> <span><strong>Village Notes Updates</strong><span class="list-signup-desc">new Connecticut childcare, camp, and elder care resources</span></span></label>
-    <label class="list-signup-option violet"><input type="checkbox" name="list" value="203298858644538889" /> <span><strong>Scholarships &amp; Fellowships Updates</strong><span class="list-signup-desc">new scholarships, fellowships, and funding, with upcoming deadlines</span></span></label>
-    <label class="list-signup-option gold"><input type="checkbox" name="list" value="205423943171966268" /> <span><strong>Connecticut List: Upcoming Events</strong><span class="list-signup-desc">festivals, holiday trains, shows, and other dated events across Connecticut</span></span></label>
-  </fieldset>
-  <button type="submit" class="btn-primary btn-pop">Send Me Updates</button>
-  <p id="vnu-status" class="list-signup-status" role="status" aria-live="polite"></p>
-</form>
-<p class="list-signup-fine">It's free, and you can unsubscribe anytime. Workshop Updates, Community AI, Village Notes, Scholarships &amp; Fellowships, and Connecticut List events each send a quick confirmation email first.</p>
-<script>
-  (function () {
-    var form = document.getElementById('vnu-signup-form');
-    var status = document.getElementById('vnu-status');
-    if (!form || !window.fetch) return;
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = document.getElementById('vnu-email');
-      var lists = Array.prototype.slice.call(form.querySelectorAll('input[name="list"]:checked')).map(function (c) { return c.value; });
-      if (!email.value || !email.checkValidity()) { status.textContent = 'Please enter a valid email address.'; email.focus(); return; }
-      if (!lists.length) { status.textContent = 'Please choose at least one list.'; return; }
-      var btn = form.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      status.textContent = 'Signing you up...';
-      Promise.all(lists.map(function (id) {
-        var data = new FormData();
-        data.append('fields[name]', document.getElementById('vnu-name').value);
-        data.append('fields[last_name]', document.getElementById('vnu-last').value);
-        data.append('fields[email]', email.value);
-        data.append('ml-submit', '1');
-        data.append('anticsrf', 'true');
-        return fetch('https://assets.mailerlite.com/jsonp/2474527/forms/' + id + '/subscribe', { method: 'POST', body: data, mode: 'no-cors' });
-      }))
-        .then(function () {
-          if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'vnu', lists: lists.length });
-          form.reset();
-          status.textContent = "Thank you! You're signed up. If you chose an update list, please check your email to confirm it.";
-        })
-        .catch(function () {
-          status.textContent = 'Something went wrong. Please try again, or email info@daricecorey.com.';
-        })
-        .then(function () { btn.disabled = false; });
-    });
-  })();
-</script>
-
-        <div class="vn-updates-follow">
-          <p class="vn-updates-follow-label">You can also follow Village Notes for new resources and dates as they come up.</p>
-          <ul class="vn-social" aria-label="Village Notes on social media">
-  <li><a class="vn-social-link" href="https://www.instagram.com/villagenotesct/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38A5.86 5.86 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.12a5.86 5.86 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.86 5.86 0 0 0 2.12-1.38 5.86 5.86 0 0 0 1.38-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.12A5.86 5.86 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg><span>Instagram</span><span class="sr-only"> (opens in new tab)</span></a></li>
-  <li><a class="vn-social-link" href="https://www.threads.com/@villagenotesct" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.69 11.13a7.7 7.7 0 0 0-.29-.13c-.17-3.13-1.88-4.93-4.76-4.95h-.04c-1.72 0-3.15.74-4.03 2.08l1.58 1.09c.66-1 1.69-1.21 2.45-1.21h.03c.95.01 1.66.28 2.12.82.34.39.56.93.67 1.62-.84-.14-1.75-.19-2.72-.13-2.73.16-4.49 1.75-4.37 3.96.06 1.12.62 2.09 1.58 2.72.81.53 1.86.8 2.94.74 1.43-.08 2.55-.62 3.33-1.62.59-.76.96-1.74 1.13-2.98.68.41 1.19.96 1.47 1.61.47 1.11.5 2.94-.99 4.43-1.31 1.3-2.88 1.87-5.25 1.88-2.63-.02-4.62-.86-5.91-2.5-1.21-1.54-1.83-3.76-1.86-6.6.03-2.84.65-5.06 1.86-6.6 1.29-1.64 3.28-2.48 5.91-2.5 2.65.02 4.68.87 6.03 2.52.66.81 1.16 1.83 1.49 3.02l1.85-.49c-.4-1.47-1.02-2.74-1.87-3.78C18.32 1.08 15.79.02 12.52 0h-.01C9.25.02 6.75 1.09 5.08 3.2 3.6 5.08 2.83 7.7 2.8 11.99v.02c.03 3.29.8 5.91 2.28 7.79 1.67 2.11 4.17 3.18 7.43 3.2h.01c2.9-.02 4.94-.78 6.62-2.46 2.2-2.19 2.13-4.94 1.41-6.63-.52-1.21-1.51-2.19-2.86-2.84zm-5 4.7c-1.2.07-2.45-.47-2.51-1.62-.05-.85.6-1.8 2.57-1.91.23-.01.45-.02.66-.02.71 0 1.38.07 1.99.2-.23 2.83-1.56 3.29-2.71 3.35z"/></svg><span>Threads</span><span class="sr-only"> (opens in new tab)</span></a></li>
-</ul>
-
-        </div>
-      </div>
-    </section>
-
     <!-- After the updates signup: scholarships, then the coloring book. -->
     <section class="vn-scholarships-section" aria-labelledby="vn-scholarships-heading">
       <div class="container">
@@ -850,11 +656,11 @@
       <nav class="footer-col" aria-labelledby="foot-vn">
         <h2 id="foot-vn">Village Notes</h2>
         <ul>
-          <li><a href="#vn-about">About</a></li>
-          <li><a href="#add-resource">Add a Resource</a></li>
-          <li><a href="#find-help">Find Help</a></li>
-          <li><a href="#vn-updates">Get Updates</a></li>
-          <li><a href="#help-now">Need Help Now</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/add-a-resource/">Add a Resource</a></li>
+          <li><a href="/">Find Help</a></li>
+          <li><a href="/updates/">Get Updates</a></li>
+          <li><a href="/need-help-now/">Need Help Now</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-labelledby="foot-follow">
@@ -881,7 +687,7 @@
     <p class="footer-base">&copy; 2026 Darice Corey. All rights reserved. Speaking, consulting, and workshops outside my Yale role are offered through Darice Corey, LLC.</p>
   </footer>
 
-  <script src="/script.js?v=202612011730" defer></script>
+  <script src="/script.js?v=202612011800" defer></script>
   <script>
     // Sends the Village Notes updates signup to MailerLite without leaving the page.
     (function () {
@@ -938,6 +744,7 @@
       }
     })();
   </script>
-  <script src="/scholarships-feature.js?v=202612011730" defer></script>
+  <script src="/tracking.js?v=202612011800" defer></script>
+  <script src="/scholarships-feature.js?v=202612011800" defer></script>
 </body>
 </html>
