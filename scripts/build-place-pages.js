@@ -101,6 +101,7 @@ const TRACK_ORDER = CARE.map(c => c.track);
 
 const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const has = v => v != null && String(v).trim() !== '';
 function safeUrl(u) {
   if (!has(u)) return null;
@@ -302,7 +303,7 @@ async function main() {
       description: rows.length + ' local resources in or serving ' + t + ', Connecticut: ' + tracks.slice(0, 4).join(', ') + ' and more, with real hours and waitlist notes.',
       label: county + ' County',
       h1: 'Care and family resources in ' + t,
-      lede: esc(tracks.length > 1 ? tracks.slice(0, -1).join(', ') + ' and ' + tracks[tracks.length - 1] : tracks[0] || 'Local resources') + ' in or serving ' + esc(t) + ', Connecticut.',
+      lede: esc(cap(tracks.length > 1 ? tracks.slice(0, -1).join(', ') + ' and ' + tracks[tracks.length - 1] : tracks[0] || 'Local resources')) + ' in or serving ' + esc(t) + ', Connecticut.',
       body,
       crumbs: [['Village Notes', '/'], [county + ' County', countyHref(county)], [t, '/towns/' + slugify(t) + '/']],
     }));
