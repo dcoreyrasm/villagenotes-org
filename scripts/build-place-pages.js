@@ -1,0 +1,391 @@
+#!/usr/bin/env node
+/*
+  Builds the town, county and care-type landing pages for villagenotes.org
+  from the same listings the directory uses.
+
+  Usage:
+    node scripts/build-place-pages.js [path-or-url-to-resources.json] [--only=slug,slug] [--noindex]
+
+  Defaults to the live data file on daricecorey.com, which the Village Notes
+  sync refreshes from Airtable every six hours. Nothing here is edited by
+  hand: change a listing in Airtable and the next build updates every page it
+  belongs on.
+
+  The town matching below mirrors script.js (COUNTY_TOWNS, VILLAGE_TOWN,
+  townsIn, townsOf, statewideOf). If that logic changes there, change it here,
+  so a town page and the town filter never disagree about what is in a town.
+*/
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const DEFAULT_SRC = 'https://www.daricecorey.com/village-notes/data/resources.json';
+
+// A town gets its own page once this many listings sit in it or say they
+// serve it (statewide programs not counted). Below that a page would be
+// mostly empty, which helps neither a family nor search. Towns cross the line
+// on their own as listings are added; nothing needs switching on.
+const TOWN_MIN = 8;
+
+/* ---------- places (mirrors script.js) ---------- */
+
+const COUNTY_TOWNS = {
+  'Fairfield': ['Bethel', 'Bridgeport', 'Brookfield', 'Danbury', 'Darien', 'Easton', 'Fairfield', 'Greenwich', 'Monroe', 'New Canaan', 'New Fairfield', 'Newtown', 'Norwalk', 'Redding', 'Ridgefield', 'Shelton', 'Sherman', 'Stamford', 'Stratford', 'Trumbull', 'Weston', 'Westport', 'Wilton'],
+  'Hartford': ['Avon', 'Berlin', 'Bloomfield', 'Bristol', 'Burlington', 'Canton', 'East Granby', 'East Hartford', 'East Windsor', 'Enfield', 'Farmington', 'Glastonbury', 'Granby', 'Hartford', 'Hartland', 'Manchester', 'Marlborough', 'New Britain', 'Newington', 'Plainville', 'Rocky Hill', 'Simsbury', 'South Windsor', 'Southington', 'Suffield', 'West Hartford', 'Wethersfield', 'Windsor', 'Windsor Locks'],
+  'Litchfield': ['Barkhamsted', 'Bethlehem', 'Bridgewater', 'Canaan', 'Colebrook', 'Cornwall', 'Goshen', 'Harwinton', 'Kent', 'Litchfield', 'Morris', 'New Hartford', 'New Milford', 'Norfolk', 'North Canaan', 'Plymouth', 'Roxbury', 'Salisbury', 'Sharon', 'Thomaston', 'Torrington', 'Warren', 'Washington', 'Watertown', 'Winchester', 'Woodbury'],
+  'Middlesex': ['Chester', 'Clinton', 'Cromwell', 'Deep River', 'Durham', 'East Haddam', 'East Hampton', 'Essex', 'Haddam', 'Killingworth', 'Middlefield', 'Middletown', 'Old Saybrook', 'Portland', 'Westbrook'],
+  'New Haven': ['Ansonia', 'Beacon Falls', 'Bethany', 'Branford', 'Cheshire', 'Derby', 'East Haven', 'Guilford', 'Hamden', 'Madison', 'Meriden', 'Middlebury', 'Milford', 'Naugatuck', 'New Haven', 'North Branford', 'North Haven', 'Orange', 'Oxford', 'Prospect', 'Seymour', 'Southbury', 'Wallingford', 'Waterbury', 'West Haven', 'Wolcott', 'Woodbridge'],
+  'New London': ['Bozrah', 'Colchester', 'East Lyme', 'Franklin', 'Griswold', 'Groton', 'Lebanon', 'Ledyard', 'Lisbon', 'Lyme', 'Montville', 'New London', 'North Stonington', 'Norwich', 'Old Lyme', 'Preston', 'Salem', 'Sprague', 'Stonington', 'Voluntown', 'Waterford'],
+  'Tolland': ['Andover', 'Bolton', 'Columbia', 'Coventry', 'Ellington', 'Hebron', 'Mansfield', 'Somers', 'Stafford', 'Tolland', 'Union', 'Vernon', 'Willington'],
+  'Windham': ['Ashford', 'Brooklyn', 'Canterbury', 'Chaplin', 'Eastford', 'Hampton', 'Killingly', 'Plainfield', 'Pomfret', 'Putnam', 'Scotland', 'Sterling', 'Thompson', 'Windham', 'Woodstock'],
+};
+const VILLAGE_TOWN = {
+  'Lakeville': 'Salisbury', 'Moodus': 'East Haddam', 'Mystic': 'Stonington',
+  'Pawcatuck': 'Stonington', 'South Windham': 'Windham', 'Storrs': 'Mansfield',
+  'West Cornwall': 'Cornwall', 'Willimantic': 'Windham', 'Winsted': 'Winchester',
+};
+const STATEWIDE = 'Statewide (all of Connecticut)';
+const COUNTIES = Object.keys(COUNTY_TOWNS).sort();
+const COUNTY_OF = {};
+COUNTIES.forEach(c => COUNTY_TOWNS[c].forEach(t => { COUNTY_OF[t] = c; }));
+const ALL_TOWNS = [].concat(...COUNTIES.map(c => COUNTY_TOWNS[c])).sort();
+
+const escRe = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const COUNTY_RUN = new RegExp('(?:' + COUNTIES.map(escRe).join('|') + ')(?:\\s*(?:,|/|and|,\\s*and)\\s*(?:' +
+  COUNTIES.map(escRe).join('|') + '))*\\s+count(?:y|ies)\\b', 'gi');
+const PLACE_PATTERNS = ALL_TOWNS.concat(Object.keys(VILLAGE_TOWN))
+  .sort((a, b) => b.length - a.length)
+  .map(name => ({ town: VILLAGE_TOWN[name] || name, re: new RegExp('(^|[^A-Za-z])' + escRe(name) + '(?![A-Za-z])', 'g') }));
+
+function townsIn(text) {
+  let rest = ' ' + String(text || '').replace(COUNTY_RUN, ' ') + ' ';
+  const out = [];
+  PLACE_PATTERNS.forEach(p => {
+    p.re.lastIndex = 0;
+    if (!p.re.test(rest)) return;
+    if (!out.includes(p.town)) out.push(p.town);
+    p.re.lastIndex = 0;
+    rest = rest.replace(p.re, '$1 ');
+  });
+  return out;
+}
+const served = r => (Array.isArray(r.townsServed) ? r.townsServed : []);
+const isStatewide = r => served(r).includes(STATEWIDE) || /^\s*(connecticut\s+)?statewide\b/i.test(r.town || '');
+function townsOf(r) {
+  const out = townsIn(r.town);
+  served(r).forEach(t => {
+    const town = VILLAGE_TOWN[t] || t;
+    if (ALL_TOWNS.includes(town) && !out.includes(town)) out.push(town);
+  });
+  return out;
+}
+
+/* ---------- care types ---------- */
+
+// One page per directory section (the "who" filter). Slugs are what a parent
+// would type; the label is what the directory calls the section.
+const CARE = [
+  { track: 'Family & Childcare', slug: 'childcare', h1: 'Childcare, camps and family support in Connecticut',
+    short: 'childcare, camps and family support' },
+  { track: 'Elder Care', slug: 'elder-care', h1: 'Elder care and caregiver support in Connecticut', short: 'elder care' },
+  { track: 'Food & Basic Needs', slug: 'food-help', h1: 'Food help and basic needs in Connecticut', short: 'food help and basic needs' },
+  { track: 'Health & Dental', slug: 'health-and-dental', h1: 'Free and low-cost health and dental care in Connecticut', short: 'health and dental care' },
+  { track: 'Teens & High School', slug: 'teens', h1: 'High schools and teen programs in Connecticut', short: 'high schools and teen programs' },
+  { track: 'Pet Care & Resources', slug: 'pet-care', h1: 'Pet care and pet help in Connecticut', short: 'pet care' },
+];
+const TRACK_ORDER = CARE.map(c => c.track);
+
+/* ---------- helpers ---------- */
+
+const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const has = v => v != null && String(v).trim() !== '';
+function safeUrl(u) {
+  if (!has(u)) return null;
+  let s = String(u).trim();
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; }
+}
+function clip(s, n) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), n - 20)).replace(/[,;:.\s]+$/, '') + '…';
+}
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
+function search(params) {
+  const q = new URLSearchParams();
+  Object.keys(params).forEach(k => { if (params[k]) q.set(k, params[k]); });
+  return '/?' + q.toString() + '#vn-search-heading';
+}
+function longDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return null;
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+}
+
+/* ---------- page parts ---------- */
+
+function listItem(r) {
+  const url = safeUrl(r.website);
+  const name = url
+    ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + '<span class="vn-visually-hidden"> (opens in a new tab)</span></a>'
+    : esc(r.name);
+  const meta = [r.category, r.town].filter(has).map(esc).join(' &middot; ');
+  return '<li class="vn-place-item">' +
+    '<p class="vn-place-name">' + name + '</p>' +
+    (meta ? '<p class="vn-place-meta">' + meta + '</p>' : '') +
+    (has(r.specificType) ? '<p class="vn-place-desc">' + esc(clip(r.specificType, 170)) + '</p>' : '') +
+  '</li>';
+}
+
+// One section per directory track, capped so a page stays readable. The
+// "see all" link opens the full directory with the same filters, where the
+// complete cards (hours, cost, waitlist notes) live.
+function trackSections(rows, filterFor, cap) {
+  const groups = {};
+  rows.forEach(r => { (groups[r.track] = groups[r.track] || []).push(r); });
+  return TRACK_ORDER.filter(t => groups[t]).map(t => {
+    const list = groups[t].sort(byName);
+    const shown = list.slice(0, cap);
+    const care = CARE.find(c => c.track === t);
+    return '<section class="vn-place-section" aria-labelledby="sec-' + care.slug + '">' +
+      '<h2 class="vn-intro-heading" id="sec-' + care.slug + '">' + esc(t) + ' <span class="vn-place-count">(' + list.length + ')</span></h2>' +
+      '<ul class="vn-place-list">' + shown.map(listItem).join('') + '</ul>' +
+      (list.length > shown.length
+        ? '<p class="vn-place-more"><a href="' + esc(filterFor(t)) + '">See all ' + list.length + ' with hours, costs and waitlist notes &rarr;</a></p>'
+        : '<p class="vn-place-more"><a href="' + esc(filterFor(t)) + '">Open these in the directory for hours, costs and waitlist notes &rarr;</a></p>') +
+    '</section>';
+  }).join('');
+}
+
+function jumpLinks(rows) {
+  const counts = {};
+  rows.forEach(r => { counts[r.track] = (counts[r.track] || 0) + 1; });
+  const items = TRACK_ORDER.filter(t => counts[t]).map(t => {
+    const care = CARE.find(c => c.track === t);
+    return '<li><a href="#sec-' + care.slug + '">' + esc(t) + ' <span class="vn-place-count">' + counts[t] + '</span></a></li>';
+  });
+  return items.length ? '<nav class="vn-place-jump" aria-label="On this page"><ul>' + items.join('') + '</ul></nav>' : '';
+}
+
+function addCta(where) {
+  return '<aside class="vn-place-cta">' +
+    '<h2 class="vn-intro-heading">Know a place ' + esc(where) + ' that should be here?</h2>' +
+    '<p>Village Notes grows from what families and caregivers share. Real hours, honest waitlist times and what it actually costs help the next family the most.</p>' +
+    '<p><a class="btn-primary" href="/add-a-resource/">Add a resource</a> <a class="btn-ghost" href="/updates/">Get free updates</a></p>' +
+  '</aside>';
+}
+
+const HELP_NOW = '<p class="vn-place-help">Need help today? See <a href="/need-help-now/">crisis lines and urgent help</a>, or call <a href="tel:211">211</a> any time for food, housing, utilities and other basic needs.</p>';
+
+/* ---------- template ---------- */
+
+const TEMPLATE = fs.readFileSync(path.join(ROOT, 'about', 'index.html'), 'utf8');
+
+function page({ url, title, description, label, h1, lede, body, noindex, crumbs }) {
+  let html = TEMPLATE;
+  const swap = (re, to) => {
+    if (!re.test(html)) throw new Error('Template changed; could not find ' + re);
+    html = html.replace(re, to);
+  };
+  swap(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="' + esc(description) + '" />');
+  swap(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>');
+  swap(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="' + (noindex ? 'noindex, follow' : 'index, follow') + '" />');
+  swap(/<link rel="canonical" href="[^"]*" \/>/, '<link rel="canonical" href="https://villagenotes.org' + url + '" />');
+  swap(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="' + esc(title) + '" />');
+  swap(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="' + esc(description) + '" />');
+  swap(/<meta property="og:url" content="[^"]*" \/>/, '<meta property="og:url" content="https://villagenotes.org' + url + '" />');
+  swap(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="' + esc(title) + '" />');
+  swap(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="' + esc(description) + '" />');
+
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: 'https://villagenotes.org' + c[1] })),
+  };
+  swap(/<\/head>/, '  <script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n</head>');
+
+  swap(/<p class="section-label">About<\/p>/, '<p class="section-label">' + esc(label) + '</p>');
+  swap(/<h1 class="vn-page-title">[^<]*<\/h1>/, '<h1 class="vn-page-title">' + esc(h1) + '</h1>');
+  swap(/<p class="vn-hero-lede">[^<]*<\/p>/, '<p class="vn-hero-lede">' + lede + '</p>');
+
+  const crumbHtml = '<nav class="vn-place-crumbs" aria-label="Breadcrumb"><ol>' +
+    crumbs.map((c, i) => i === crumbs.length - 1
+      ? '<li aria-current="page">' + esc(c[0]) + '</li>'
+      : '<li><a href="' + esc(c[1]) + '">' + esc(c[0]) + '</a></li>').join('') + '</ol></nav>';
+
+  swap(/<section class="vn-intro-section" aria-label="About Village Notes">[\s\S]*?<\/section>/,
+    '<section class="vn-intro-section vn-place" aria-label="' + esc(h1) + '">\n      <div class="container">\n' +
+    crumbHtml + body + '\n      </div>\n    </section>');
+
+  const out = path.join(ROOT, url.replace(/^\//, ''), 'index.html');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
+  return out;
+}
+
+/* ---------- build ---------- */
+
+async function load(src) {
+  if (/^https?:/.test(src)) {
+    const res = await fetch(src, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not fetch ' + src + ': HTTP ' + res.status);
+    return res.json();
+  }
+  return JSON.parse(fs.readFileSync(src, 'utf8'));
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const src = args.find(a => !a.startsWith('--')) || DEFAULT_SRC;
+  const only = (args.find(a => a.startsWith('--only=')) || '').replace('--only=', '').split(',').filter(Boolean);
+  const noindex = args.includes('--noindex');
+  const want = slug => !only.length || only.includes(slug);
+
+  const data = await load(src);
+  const all = (data.resources || []).filter(r => has(r.name));
+  if (all.length < 100) throw new Error('Only ' + all.length + ' listings found; refusing to build from what looks like a bad pull.');
+  const updated = longDate(data.generated) || longDate(new Date().toISOString());
+
+  all.forEach(r => {
+    r._statewide = isStatewide(r);
+    r._towns = r._statewide ? [] : townsOf(r);
+    const cs = new Set(r._towns.map(t => COUNTY_OF[t]).filter(Boolean));
+    r._counties = [...cs];
+  });
+  const statewide = all.filter(r => r._statewide);
+  const local = all.filter(r => !r._statewide);
+
+  const townRows = {};
+  ALL_TOWNS.forEach(t => { townRows[t] = local.filter(r => r._towns.includes(t)); });
+  const townPages = ALL_TOWNS.filter(t => townRows[t].length >= TOWN_MIN);
+  // With --only (a preview build), pages that were not built link to the
+  // directory search instead, so the preview has no dead links.
+  const townHref = t => want('town-' + slugify(t)) ? '/towns/' + slugify(t) + '/' : search({ town: t });
+  const countyHref = c => want('county-' + slugify(c)) ? '/counties/' + slugify(c) + '-county/' : search({ county: c });
+  const careHref = c => want('care-' + c.slug) ? '/care/' + c.slug + '/' : search({ who: c.track });
+  const updatedLine = '<p class="vn-place-updated">Listings updated ' + esc(updated) + '. Details change, so please confirm with each place before you go.</p>';
+  const written = [];
+
+  // Towns
+  townPages.filter(t => want('town-' + slugify(t))).forEach(t => {
+    const rows = townRows[t];
+    const county = COUNTY_OF[t];
+    const inTown = rows.filter(r => townsIn(r.town).includes(t)).length;
+    const neighbors = COUNTY_TOWNS[county].filter(n => n !== t && townPages.includes(n));
+    const tracks = TRACK_ORDER.filter(tr => rows.some(r => r.track === tr)).map(tr => CARE.find(c => c.track === tr).short);
+    const body =
+      '<div class="vn-place-summary">' +
+        '<p><strong>' + rows.length + ' local listings</strong> are in ' + esc(t) + ' or say they serve it' +
+        (inTown ? ' (' + inTown + ' based in town)' : '') + ', plus <strong>' + statewide.length +
+        ' statewide programs</strong> open to ' + esc(t) + ' families.</p>' +
+        '<p><a class="btn-primary" href="' + esc(search({ town: t })) + '">Search and filter ' + esc(t) + ' listings</a></p>' +
+        HELP_NOW +
+      '</div>' +
+      jumpLinks(rows) +
+      trackSections(rows, tr => search({ town: t, who: tr }), 15) +
+      '<section class="vn-place-section" aria-labelledby="sec-statewide">' +
+        '<h2 class="vn-intro-heading" id="sec-statewide">Statewide programs <span class="vn-place-count">(' + statewide.length + ')</span></h2>' +
+        '<p>Many of the most useful programs, like Care 4 Kids, WIC, HUSKY Health and the Connecticut Energy Assistance Program, are run statewide. They are included when you <a href="' + esc(search({ town: t })) + '">search ' + esc(t) + ' in the directory</a>.</p>' +
+      '</section>' +
+      (neighbors.length
+        ? '<section class="vn-place-section"><h2 class="vn-intro-heading">Nearby in ' + esc(county) + ' County</h2><ul class="vn-place-chips">' +
+          neighbors.map(n => '<li><a href="' + townHref(n) + '">' + esc(n) + '</a></li>').join('') +
+          '<li><a href="' + countyHref(county) + '">All of ' + esc(county) + ' County</a></li></ul></section>'
+        : '<p><a href="' + countyHref(county) + '">See all of ' + esc(county) + ' County</a></p>') +
+      addCta('in ' + t) + updatedLine;
+    written.push(page({
+      url: '/towns/' + slugify(t) + '/', noindex,
+      title: t + ', CT childcare, elder care and family resources | Village Notes',
+      description: rows.length + ' local resources in or serving ' + t + ', Connecticut: ' + tracks.slice(0, 4).join(', ') + ' and more, with real hours and waitlist notes.',
+      label: county + ' County',
+      h1: 'Care and family resources in ' + t,
+      lede: esc(tracks.length > 1 ? tracks.slice(0, -1).join(', ') + ' and ' + tracks[tracks.length - 1] : tracks[0] || 'Local resources') + ' in or serving ' + esc(t) + ', Connecticut.',
+      body,
+      crumbs: [['Village Notes', '/'], [county + ' County', countyHref(county)], [t, '/towns/' + slugify(t) + '/']],
+    }));
+  });
+
+  // Counties
+  COUNTIES.filter(c => want('county-' + slugify(c))).forEach(c => {
+    const rows = local.filter(r => r._counties.includes(c));
+    const towns = COUNTY_TOWNS[c];
+    const withPages = towns.filter(t => townPages.includes(t));
+    const others = towns.filter(t => !townPages.includes(t));
+    const body =
+      '<div class="vn-place-summary">' +
+        '<p><strong>' + rows.length + ' local listings</strong> are in or serve ' + esc(c) + ' County towns, plus <strong>' +
+        statewide.length + ' statewide programs</strong> open to every family in the county.</p>' +
+        '<p><a class="btn-primary" href="' + esc(search({ county: c })) + '">Search and filter ' + esc(c) + ' County listings</a></p>' +
+        HELP_NOW +
+      '</div>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">Towns in ' + esc(c) + ' County</h2>' +
+        (withPages.length ? '<ul class="vn-place-chips">' + withPages.map(t => '<li><a href="' + townHref(t) + '">' + esc(t) + ' <span class="vn-place-count">' + townRows[t].length + '</span></a></li>').join('') + '</ul>' : '') +
+        (others.length ? '<p class="vn-place-meta">Also in the county: ' + others.map(t => '<a href="' + esc(search({ town: t })) + '">' + esc(t) + '</a>').join(', ') + '.</p>' : '') +
+      '</section>' +
+      jumpLinks(rows) +
+      trackSections(rows, tr => search({ county: c, who: tr }), 10) +
+      addCta('in ' + c + ' County') + updatedLine;
+    written.push(page({
+      url: '/counties/' + slugify(c) + '-county/', noindex,
+      title: c + ' County, CT childcare, elder care and family resources | Village Notes',
+      description: rows.length + ' local resources across ' + c + ' County, Connecticut: childcare, camps, elder care, food help, health and dental care, teen programs and pet care.',
+      label: 'Connecticut',
+      h1: 'Care and family resources in ' + c + ' County',
+      lede: 'Childcare, camps, elder care, food help, health and dental care, teen programs and pet care across ' + esc(c) + ' County, Connecticut.',
+      body,
+      crumbs: [['Village Notes', '/'], [c + ' County', '/counties/' + slugify(c) + '-county/']],
+    }));
+  });
+
+  // Care types
+  CARE.filter(care => want('care-' + care.slug)).forEach(care => {
+    const rows = all.filter(r => r.track === care.track);
+    const cats = {};
+    rows.forEach(r => { if (has(r.category)) cats[r.category] = (cats[r.category] || 0) + 1; });
+    const catList = Object.keys(cats).sort((a, b) => cats[b] - cats[a] || a.localeCompare(b));
+    const perCounty = COUNTIES.map(c => [c, rows.filter(r => !r._statewide && r._counties.includes(c)).length]);
+    const sw = rows.filter(r => r._statewide);
+    const body =
+      '<div class="vn-place-summary">' +
+        '<p><strong>' + rows.length + ' listings</strong> across Connecticut, including <strong>' + sw.length + ' statewide programs</strong>.</p>' +
+        '<p><a class="btn-primary" href="' + esc(search({ who: care.track })) + '">Search and filter ' + esc(care.short) + '</a></p>' +
+        HELP_NOW +
+      '</div>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">By county</h2><ul class="vn-place-chips">' +
+        perCounty.filter(p => p[1]).map(p => '<li><a href="' + esc(search({ who: care.track, county: p[0] })) + '">' + esc(p[0]) + ' County <span class="vn-place-count">' + p[1] + '</span></a></li>').join('') +
+      '</ul></section>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">By type</h2><ul class="vn-place-chips">' +
+        catList.map(k => '<li><a href="' + esc(search({ who: care.track, need: k })) + '">' + esc(k) + ' <span class="vn-place-count">' + cats[k] + '</span></a></li>').join('') +
+      '</ul></section>' +
+      (sw.length
+        ? '<section class="vn-place-section" aria-labelledby="sec-sw"><h2 class="vn-intro-heading" id="sec-sw">Statewide programs <span class="vn-place-count">(' + sw.length + ')</span></h2>' +
+          '<ul class="vn-place-list">' + sw.sort(byName).slice(0, 15).map(listItem).join('') + '</ul>' +
+          (sw.length > 15 ? '<p class="vn-place-more"><a href="' + esc(search({ who: care.track })) + '">See them all in the directory &rarr;</a></p>' : '') +
+          '</section>'
+        : '') +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">Towns with the most listings</h2><ul class="vn-place-chips">' +
+        townPages.map(t => [t, townRows[t].filter(r => r.track === care.track).length]).filter(p => p[1])
+          .sort((a, b) => b[1] - a[1]).slice(0, 20)
+          .map(p => '<li><a href="' + townHref(p[0]) + '">' + esc(p[0]) + ' <span class="vn-place-count">' + p[1] + '</span></a></li>').join('') +
+      '</ul></section>' +
+      addCta('for ' + care.short) + updatedLine;
+    written.push(page({
+      url: '/care/' + care.slug + '/', noindex,
+      title: care.h1 + ' | Village Notes',
+      description: rows.length + ' Connecticut listings for ' + care.short + ', by town and county, with the real hours, costs and waitlist notes official directories leave out.',
+      label: care.track,
+      h1: care.h1,
+      lede: 'Every ' + esc(care.short) + ' listing in Village Notes, by county and by type.',
+      body,
+      crumbs: [['Village Notes', '/'], [care.track, '/care/' + care.slug + '/']],
+    }));
+  });
+
+  console.log('Town pages eligible: ' + townPages.length + ' (' + TOWN_MIN + '+ local listings)');
+  written.forEach(f => console.log('wrote ' + path.relative(ROOT, f)));
+}
+
+main().catch(e => { console.error(e.message); process.exit(1); });
