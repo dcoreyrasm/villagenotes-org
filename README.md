@@ -21,7 +21,7 @@ The "Need help now?" box is on both `/` and `/need-help-now/`. If the numbers ch
 
 ## Click tracking
 
-`tracking.js` (on every page) sends these events to the site's Google Analytics property (G-725R412XD7, shared with daricecorey.com; filter by hostname `villagenotes.org`) and names them in Microsoft Clarity. Nothing is sent for visitors who opted out of analytics.
+`tracking.js` (on every page) sends these events to the villagenotes.org Google Tag Manager container (GTM-PKZWKR76), which feeds its own Google Analytics property, separate from daricecorey.com, and names them in Microsoft Clarity. Nothing is sent for visitors who opted out of analytics.
 
 - `vn_resource_click`: a listing's website or phone link was clicked. Parameters: `resource_name`, `resource_town`, `link_type` (website or phone), `link_domain`.
 - `vn_print_list`: the list was printed or saved, from the button or the browser's Print command. Parameters: `print_method` (button or browser), `results_count`, `who_for`. The search text is never sent.
