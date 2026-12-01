@@ -1119,3 +1119,4 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-place-cta { border-top:1px solid var(--line); padding-top:2rem; margin-top:1rem; }
 .vn-place-cta .btn-primary, .vn-place-cta .btn-ghost { margin:0 .5rem .5rem 0; }
 .vn-place-updated { font-size:.85rem; color:var(--muted); margin-top:2rem; }
+.vn-place-sub { font-size:1rem; margin:1.25rem 0 .6rem; }

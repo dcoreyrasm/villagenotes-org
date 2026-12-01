@@ -202,6 +202,11 @@ function page({ url, title, description, label, h1, lede, body, noindex, crumbs 
   swap(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="' + esc(title) + '" />');
   swap(/<meta name="twitter:description" content="[^"]*" \/>/, '<meta name="twitter:description" content="' + esc(description) + '" />');
 
+  // The template is the About page, so move the "you are here" mark from
+  // About to Browse by Town.
+  swap(/<a class="nav-top active" href="\/about\/" aria-current="page">About<\/a>/, '<a class="nav-top" href="/about/">About</a>');
+  swap(/<a class="nav-top" href="\/browse\/">Browse by Town<\/a>/, '<a class="nav-top active" href="/browse/"' + (url === '/browse/' ? ' aria-current="page"' : '') + '>Browse by Town</a>');
+
   const ld = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: 'https://villagenotes.org' + c[1] })),
@@ -384,6 +389,63 @@ async function main() {
       crumbs: [['Village Notes', '/'], [care.track, '/care/' + care.slug + '/']],
     }));
   });
+
+  // Browse: one page that links every place page, so families and search
+  // engines can reach all of them from the menu and footer.
+  if (!only.length || want('browse')) {
+    const chips = list => '<ul class="vn-place-chips">' + list.join('') + '</ul>';
+    const body =
+      '<div class="vn-place-summary"><p>Pick a type of care, a county or a town to see what Village Notes has listed there. Every page links back to the full directory, where you can filter by age, cost, hours and more.</p>' +
+        '<p><a class="btn-primary" href="/#find-help">Search the whole directory</a></p>' + HELP_NOW + '</div>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">By type of care</h2>' +
+        chips(CARE.map(c => '<li><a href="' + careHref(c) + '">' + esc(c.track) + ' <span class="vn-place-count">' + all.filter(r => r.track === c.track).length + '</span></a></li>')) +
+      '</section>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">By county</h2>' +
+        chips(COUNTIES.map(c => '<li><a href="' + countyHref(c) + '">' + esc(c) + ' County <span class="vn-place-count">' + local.filter(r => r._counties.includes(c)).length + '</span></a></li>')) +
+      '</section>' +
+      '<section class="vn-place-section"><h2 class="vn-intro-heading">By town</h2>' +
+        COUNTIES.map(c => {
+          const ts = COUNTY_TOWNS[c].filter(t => townPages.includes(t));
+          return ts.length ? '<h3 class="vn-place-sub">' + esc(c) + ' County</h3>' +
+            chips(ts.map(t => '<li><a href="' + townHref(t) + '">' + esc(t) + ' <span class="vn-place-count">' + townRows[t].length + '</span></a></li>')) : '';
+        }).join('') +
+        '<p class="vn-place-meta">Don&rsquo;t see your town? Towns get their own page once they have ' + TOWN_MIN + ' or more listings. Until then, choose your town in the <a href="/#find-help">directory search</a>, which also shows statewide programs open to you.</p>' +
+      '</section>' +
+      addCta('near you') + updatedLine;
+    written.push(page({
+      url: '/browse/', noindex,
+      title: 'Browse Connecticut care resources by town, county and type | Village Notes',
+      description: 'Browse Village Notes by town, county or type of care: childcare, camps, elder care, food help, health and dental care, teen programs and pet care across Connecticut.',
+      label: 'Browse',
+      h1: 'Browse by town, county or type of care',
+      lede: 'Find care and family resources close to home, anywhere in Connecticut.',
+      body,
+      crumbs: [['Village Notes', '/'], ['Browse', '/browse/']],
+    }));
+  }
+
+  // Full builds only: remove pages for towns that have dropped below the
+  // line, then rewrite the sitemap so it lists exactly what exists.
+  if (!only.length) {
+    const manifestPath = path.join(ROOT, 'scripts', 'place-pages.json');
+    const now = written.map(f => '/' + path.relative(ROOT, path.dirname(f)).split(path.sep).join('/') + '/');
+    let before = [];
+    try { before = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).pages || []; } catch (e) {}
+    before.filter(u => !now.includes(u) && /^\/(towns|counties|care|browse)\//.test(u)).forEach(u => {
+      fs.rmSync(path.join(ROOT, u), { recursive: true, force: true });
+      console.log('removed ' + u);
+    });
+    fs.writeFileSync(manifestPath, JSON.stringify({ note: 'Written by build-place-pages.js. Lists the pages it owns so it can remove ones that no longer qualify.', pages: now.sort() }, null, 2) + '\n');
+
+    const smPath = path.join(ROOT, 'sitemap.xml');
+    const keep = (fs.readFileSync(smPath, 'utf8').match(/<loc>[^<]+<\/loc>/g) || [])
+      .map(l => l.replace(/<\/?loc>/g, ''))
+      .filter(u => !/^https:\/\/villagenotes\.org\/(towns|counties|care|browse)\//.test(u));
+    const urls = keep.concat(noindex ? [] : now.map(u => 'https://villagenotes.org' + u));
+    fs.writeFileSync(smPath, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(u => '  <url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
+    console.log('sitemap: ' + urls.length + ' urls');
+  }
 
   console.log('Town pages eligible: ' + townPages.length + ' (' + TOWN_MIN + '+ local listings)');
   written.forEach(f => console.log('wrote ' + path.relative(ROOT, f)));

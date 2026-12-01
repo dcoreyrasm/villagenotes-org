@@ -1,0 +1,51 @@
+name: Rebuild town, county and care-type pages
+
+# Rebuilds /towns/, /counties/, /care/, /browse/ and sitemap.xml from the
+# Village Notes listings. The listings themselves are refreshed from Airtable
+# by the daricecorey.com repo every six hours (on the hour, UTC); this runs
+# half an hour after each of those so it picks up the new data.
+#
+# No secrets: it reads the public data file. If the fetch fails or the file
+# looks wrong, the script exits non-zero having written nothing, so the pages
+# already live stay up.
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"   # 00:30, 06:30, 12:30, 18:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: place-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build pages from the live listings
+        run: node scripts/build-place-pages.js
+
+      - name: Commit if anything changed
+        run: |
+          git add -A towns counties care browse sitemap.xml scripts/place-pages.json
+          if git diff --cached --quiet; then
+            echo "Pages already up to date."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild place pages from the latest listings"
+          for attempt in 1 2 3; do
+            git push && break
+            echo "push rejected (attempt $attempt); rebasing on origin/main"
+            git pull --rebase origin main
+          done
