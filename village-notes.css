@@ -1107,7 +1107,9 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-place-jump a, .vn-place-chips a { display:inline-block; border:1px solid var(--line); padding:.4rem .8rem; border-radius:999px; text-decoration:none; }
 .vn-place-jump a:hover, .vn-place-chips a:hover, .vn-place-jump a:focus-visible, .vn-place-chips a:focus-visible { border-color:var(--pop-teal); }
 .vn-place-count { color:var(--muted); font-weight:400; }
-.vn-place-section { margin:0 0 2.5rem; }
+.vn-place-section { margin:0 0 2.5rem; padding:0; }
+.vn-place .vn-intro-heading { margin-bottom:1rem; }
+.vn-place-section .vn-place-chips { margin-bottom:0; }
 .vn-place-list { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1rem; }
 .vn-place-item { border:1px solid var(--line); padding:1rem 1.1rem; }
 .vn-place-name { font-weight:600; margin:0 0 .25rem; }
