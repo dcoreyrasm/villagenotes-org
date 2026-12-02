@@ -129,16 +129,28 @@ function longDate(iso) {
 
 /* ---------- page parts ---------- */
 
-function listItem(r) {
+// First phone number in the contact field. The field often carries a
+// provider's own name or an email beside the number; a printed list only
+// needs the number to call.
+function phoneOf(r) {
+  const m = String(r.contact || '').match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?/i);
+  return m ? m[0].trim() : null;
+}
+const telOf = p => 'tel:' + p.replace(/(?:ext\.?|x).*$/i, '').replace(/[^\d+]/g, '');
+
+function listItem(r, extra) {
   const url = safeUrl(r.website);
+  const phone = phoneOf(r);
   const name = url
     ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + '<span class="vn-visually-hidden"> (opens in a new tab)</span></a>'
     : esc(r.name);
   const meta = [r.category, r.town].filter(has).map(esc).join(' &middot; ');
-  return '<li class="vn-place-item">' +
+  return '<li class="vn-place-item' + (extra ? ' vn-place-extra' : '') + '">' +
     '<p class="vn-place-name">' + name + '</p>' +
     (meta ? '<p class="vn-place-meta">' + meta + '</p>' : '') +
     (has(r.specificType) ? '<p class="vn-place-desc">' + esc(clip(r.specificType, 170)) + '</p>' : '') +
+    (phone ? '<p class="vn-place-phone"><a href="' + esc(telOf(phone)) + '">' + esc(phone) + '</a></p>' : '') +
+    (url ? '<p class="vn-place-url">' + esc(url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</p>' : '') +
   '</li>';
 }
 
@@ -152,9 +164,12 @@ function trackSections(rows, filterFor, cap) {
     const list = groups[t].sort(byName);
     const shown = list.slice(0, cap);
     const care = CARE.find(c => c.track === t);
+    // Every listing is in the page; past the cap they are hidden on screen
+    // (the "see all" link opens the full directory) but print, so a printed
+    // town page is the complete list.
     return '<section class="vn-place-section" aria-labelledby="sec-' + care.slug + '">' +
       '<h2 class="vn-intro-heading" id="sec-' + care.slug + '">' + esc(t) + ' <span class="vn-place-count">(' + list.length + ')</span></h2>' +
-      '<ul class="vn-place-list">' + shown.map(listItem).join('') + '</ul>' +
+      '<ul class="vn-place-list">' + list.map((r, i) => listItem(r, i >= cap)).join('') + '</ul>' +
       (list.length > shown.length
         ? '<p class="vn-place-more"><a href="' + esc(filterFor(t)) + '">See all ' + list.length + ' with hours, costs and waitlist notes &rarr;</a></p>'
         : '<p class="vn-place-more"><a href="' + esc(filterFor(t)) + '">Open these in the directory for hours, costs and waitlist notes &rarr;</a></p>') +
@@ -224,9 +239,139 @@ function page({ url, title, description, label, h1, lede, body, noindex, crumbs 
 
   swap(/<section class="vn-intro-section" aria-label="About Village Notes">[\s\S]*?<\/section>/,
     '<section class="vn-intro-section vn-place" aria-label="' + esc(h1) + '">\n      <div class="container">\n' +
+    '<div class="vn-place-printhead" aria-hidden="true"><p class="vn-place-printtitle">' + esc(h1) + '</p>' +
+      '<p>Village Notes &middot; villagenotes.org' + esc(url) + ' &middot; Details change, so please call before you go.</p></div>' +
     crumbHtml + body + '\n      </div>\n    </section>');
 
   const out = path.join(ROOT, url.replace(/^\//, ''), 'index.html');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
+  return out;
+}
+
+/* ---------- one-page town handout ---------- */
+
+// Statewide programs worth printing on every town's sheet, if they are in the
+// directory. Matched by name so a renamed or unpublished listing simply drops
+// off rather than printing stale details.
+const HANDOUT_STATEWIDE = ['Care 4 Kids', 'HUSKY Health Connecticut', 'Connecticut Energy Assistance Program (CEAP)', 'Connecticut WIC Local Agencies'];
+
+// What to put on a single sheet: listings based in the town first, then the
+// ones with the most a family can act on (a phone number above all).
+function handoutScore(r, town) {
+  let n = 0;
+  if (townsIn(r.town).includes(town)) n += 4;
+  if (phoneOf(r)) n += 3;
+  ['hours', 'cost', 'ages', 'availability', 'website'].forEach(f => { if (has(r[f])) n += 1; });
+  if (has(r.submittedBy) && !/research|state|import/i.test(r.submittedBy)) n += 1;
+  return n;
+}
+
+async function handout(t, rows, statewide, updated) {
+  const QRCode = require('qrcode');
+  const pageUrl = 'https://villagenotes.org/towns/' + slugify(t) + '/';
+  const qr = await QRCode.toString(pageUrl + '?utm_source=handout&utm_medium=print&utm_campaign=town-handout',
+    { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
+
+  const PER_TRACK = 3, MAX_LOCAL = 15;
+  let budget = MAX_LOCAL;
+  const blocks = TRACK_ORDER.map(track => {
+    if (budget <= 0) return '';
+    const picks = rows.filter(r => r.track === track && phoneOf(r))
+      .sort((a, b) => handoutScore(b, t) - handoutScore(a, t) || byName(a, b))
+      .slice(0, Math.min(PER_TRACK, budget));
+    if (!picks.length) return '';
+    budget -= picks.length;
+    const total = rows.filter(r => r.track === track).length;
+    return '<section class="h-block"><h2>' + esc(track) + ' <span>' + total + ' listed</span></h2><ul>' +
+      picks.map(r => '<li><strong>' + esc(r.name) + '</strong> <span class="h-phone">' + esc(phoneOf(r)) + '</span>' +
+        '<br><span class="h-desc">' + esc([r.category, clip(r.specificType, 80)].filter(has).join(': ')) + '</span></li>').join('') +
+      '</ul></section>';
+  }).join('');
+
+  const sw = HANDOUT_STATEWIDE.map(n => statewide.find(r => r.name === n)).filter(r => r && phoneOf(r));
+  const swBlock = sw.length
+    ? '<section class="h-block h-statewide"><h2>Statewide help anyone in ' + esc(t) + ' can use</h2><ul>' +
+      sw.map(r => '<li><strong>' + esc(r.name) + '</strong> <span class="h-phone">' + esc(phoneOf(r)) + '</span></li>').join('') + '</ul></section>'
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(t)} care and family help: printable handout | Village Notes</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="${pageUrl}" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@400;600&display=swap" />
+  <script>window.__daOptOut=(function(){try{return localStorage.getItem('da-analytics-optout')==='1'}catch(e){return false}})();</script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    if (!window.__daOptOut) {
+      (function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-PKZWKR76';document.head.appendChild(s);})();
+    }
+    function gtag(){dataLayer.push(arguments);}
+    window.addEventListener('beforeprint', function () { gtag('event', 'vn_print_handout', { town: ${JSON.stringify(t)} }); });
+  </script>
+  <style>
+    @page { size: letter; margin: 0.45in; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e6ef; font-family: "DM Sans", Arial, Helvetica, sans-serif; color: #111; }
+    .h-bar { max-width: 7.6in; margin: 1rem auto; display: flex; gap: .75rem; align-items: center; justify-content: space-between; font-size: 15px; }
+    .h-bar button { font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: #FDB926; color: #16131F; cursor: pointer; }
+    .h-bar a { color: #3d1a78; }
+    .sheet { width: 7.6in; min-height: 10.1in; margin: 0 auto 2rem; background: #fff; padding: .35in .4in; display: flex; flex-direction: column; font-size: 9.5pt; line-height: 1.3; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #5b2a9e; padding-bottom: .5rem; margin-bottom: .55rem; }
+    header h1 { font-family: "Playfair Display", Georgia, serif; font-size: 20pt; line-height: 1.1; margin: 0; }
+    header p { margin: .2rem 0 0; font-size: 9pt; }
+    .h-brand { text-align: right; font-size: 9pt; }
+    .h-brand strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 14pt; color: #5b2a9e; }
+    .h-urgent { border: 2px solid #111; padding: .4rem .6rem; margin-bottom: .55rem; display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; font-size: 9.5pt; }
+    .h-urgent strong { margin-right: .3rem; }
+    .h-cols { columns: 2; column-gap: .35in; flex: 1; }
+    .h-block { break-inside: avoid; margin: 0 0 .5rem; }
+    .h-block h2 { font-size: 10.5pt; margin: 0 0 .2rem; padding-bottom: .1rem; border-bottom: 1px solid #999; }
+    .h-block h2 span { font-weight: 400; font-size: 8.5pt; color: #444; }
+    .h-block ul { list-style: none; padding: 0; margin: 0; }
+    .h-block li { margin: 0 0 .3rem; }
+    .h-phone { white-space: nowrap; }
+    .h-desc { color: #333; font-size: 8.5pt; }
+    footer { display: flex; gap: .3in; align-items: center; border-top: 3px solid #5b2a9e; padding-top: .5rem; margin-top: .4rem; }
+    .h-qr { width: 1.15in; height: 1.15in; flex: 0 0 auto; }
+    .h-qr svg { width: 100%; height: 100%; display: block; }
+    footer p { margin: 0 0 .25rem; }
+    .h-url { font-weight: 700; font-size: 11pt; }
+    .h-small { font-size: 8pt; color: #333; }
+    @media print {
+      body { background: #fff; }
+      .h-bar { display: none; }
+      .sheet { margin: 0; padding: 0; width: auto; min-height: 0; height: 10.05in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="h-bar"><a href="${'/towns/' + slugify(t) + '/'}">&larr; Back to the ${esc(t)} page</a><button type="button" onclick="window.print()">Print this handout</button></div>
+  <main class="sheet">
+    <header>
+      <div><h1>Care and family help in ${esc(t)}</h1><p>A few places to start, picked from ${rows.length} local listings. Please call before you go.</p></div>
+      <div class="h-brand"><strong>Village Notes</strong>Free, community-built directory<br>for Connecticut families</div>
+    </header>
+    <div class="h-urgent" role="note"><span><strong>Need help now?</strong></span><span><strong>911</strong> danger</span><span><strong>988</strong> crisis, call or text</span><span><strong>211</strong> food, housing, utilities, 24/7 (press 1 for mobile crisis)</span></div>
+    <div class="h-cols">${blocks}${swBlock}</div>
+    <footer>
+      <div class="h-qr" role="img" aria-label="QR code for ${pageUrl}">${qr}</div>
+      <div>
+        <p>Scan for all ${rows.length} ${esc(t)} listings, plus statewide programs, with hours, costs and waitlist notes:</p>
+        <p class="h-url">villagenotes.org/towns/${slugify(t)}</p>
+        <p class="h-small">Know a place that should be listed? Add it at villagenotes.org/add-a-resource. Updated ${esc(updated)}. Listings are not endorsements, and details change. Village Notes is a free project of Darice Corey, LLC.</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
+`;
+  const out = path.join(ROOT, 'towns', slugify(t), 'handout', 'index.html');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   return out;
@@ -287,7 +432,8 @@ async function main() {
         '<p><strong>' + rows.length + ' local listings</strong> are in ' + esc(t) + ' or say they serve it' +
         (inTown ? ' (' + inTown + ' based in town)' : '') + ', plus <strong>' + statewide.length +
         ' statewide programs</strong> open to ' + esc(t) + ' families.</p>' +
-        '<p><a class="btn-primary" href="' + esc(search({ town: t })) + '">Search and filter ' + esc(t) + ' listings</a></p>' +
+        '<p class="vn-place-actions"><a class="btn-primary" href="' + esc(search({ town: t })) + '">Search and filter ' + esc(t) + ' listings</a> ' +
+          '<a class="btn-ghost" href="handout/">One-page handout</a> ' + '<button type="button" class="btn-ghost vn-place-printbtn" onclick="window.print()">Print this page</button>' + '</p>' +
         HELP_NOW +
       '</div>' +
       jumpLinks(rows) +
@@ -314,6 +460,13 @@ async function main() {
     }));
   });
 
+  // One-page printable handout per town, for libraries, schools, doctors'
+  // offices and partners to post or hand out. Kept out of search (it repeats
+  // the town page) and out of the sitemap.
+  for (const t of townPages.filter(t => want('town-' + slugify(t)))) {
+    written.push(await handout(t, townRows[t], statewide, updated));
+  }
+
   // Counties
   COUNTIES.filter(c => want('county-' + slugify(c))).forEach(c => {
     const rows = local.filter(r => r._counties.includes(c));
@@ -324,7 +477,7 @@ async function main() {
       '<div class="vn-place-summary">' +
         '<p><strong>' + rows.length + ' local listings</strong> are in or serve ' + esc(c) + ' County towns, plus <strong>' +
         statewide.length + ' statewide programs</strong> open to every family in the county.</p>' +
-        '<p><a class="btn-primary" href="' + esc(search({ county: c })) + '">Search and filter ' + esc(c) + ' County listings</a></p>' +
+        '<p class="vn-place-actions"><a class="btn-primary" href="' + esc(search({ county: c })) + '">Search and filter ' + esc(c) + ' County listings</a> ' + '<button type="button" class="btn-ghost vn-place-printbtn" onclick="window.print()">Print this page</button>' + '</p>' +
         HELP_NOW +
       '</div>' +
       '<section class="vn-place-section"><h2 class="vn-intro-heading">Towns in ' + esc(c) + ' County</h2>' +
@@ -357,7 +510,7 @@ async function main() {
     const body =
       '<div class="vn-place-summary">' +
         '<p><strong>' + rows.length + ' listings</strong> across Connecticut, including <strong>' + sw.length + ' statewide programs</strong>.</p>' +
-        '<p><a class="btn-primary" href="' + esc(search({ who: care.track })) + '">Search and filter ' + esc(care.short) + '</a></p>' +
+        '<p class="vn-place-actions"><a class="btn-primary" href="' + esc(search({ who: care.track })) + '">Search and filter ' + esc(care.short) + '</a> ' + '<button type="button" class="btn-ghost vn-place-printbtn" onclick="window.print()">Print this page</button>' + '</p>' +
         HELP_NOW +
       '</div>' +
       '<section class="vn-place-section"><h2 class="vn-intro-heading">By county</h2><ul class="vn-place-chips">' +
@@ -368,7 +521,7 @@ async function main() {
       '</ul></section>' +
       (sw.length
         ? '<section class="vn-place-section" aria-labelledby="sec-sw"><h2 class="vn-intro-heading" id="sec-sw">Statewide programs <span class="vn-place-count">(' + sw.length + ')</span></h2>' +
-          '<ul class="vn-place-list">' + sw.sort(byName).slice(0, 15).map(listItem).join('') + '</ul>' +
+          '<ul class="vn-place-list">' + sw.sort(byName).map((r, i) => listItem(r, i >= 15)).join('') + '</ul>' +
           (sw.length > 15 ? '<p class="vn-place-more"><a href="' + esc(search({ who: care.track })) + '">See them all in the directory &rarr;</a></p>' : '') +
           '</section>'
         : '') +
@@ -441,7 +594,7 @@ async function main() {
     const keep = (fs.readFileSync(smPath, 'utf8').match(/<loc>[^<]+<\/loc>/g) || [])
       .map(l => l.replace(/<\/?loc>/g, ''))
       .filter(u => !/^https:\/\/villagenotes\.org\/(towns|counties|care|browse)\//.test(u));
-    const urls = keep.concat(noindex ? [] : now.map(u => 'https://villagenotes.org' + u));
+    const urls = keep.concat(noindex ? [] : now.filter(u => !/\/handout\/$/.test(u)).map(u => 'https://villagenotes.org' + u));
     fs.writeFileSync(smPath, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       urls.map(u => '  <url><loc>' + u + '</loc></url>').join('\n') + '\n</urlset>\n');
     console.log('sitemap: ' + urls.length + ' urls');

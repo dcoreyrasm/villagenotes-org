@@ -1120,3 +1120,34 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-place-cta .btn-primary, .vn-place-cta .btn-ghost { margin:0 .5rem .5rem 0; }
 .vn-place-updated { font-size:.85rem; color:var(--muted); margin-top:2rem; }
 .vn-place-sub { font-size:1rem; margin:1.25rem 0 .6rem; }
+.vn-place-extra { display:none; }
+.vn-place-phone, .vn-place-url { font-size:.88rem; margin:.35rem 0 0; }
+.vn-place-url { display:none; }
+.vn-place-printhead { display:none; }
+.vn-place-actions .btn-primary, .vn-place-actions .btn-ghost { margin:0 .5rem .5rem 0; }
+.vn-place-printbtn { cursor:pointer; }
+
+/* Printing a town, county or care page gives the complete list in plain
+   black and white. The rules above hide every main section except the
+   directory results, so the place section is brought back here. */
+@media print {
+  main > section.vn-place.vn-intro-section { display:block !important; padding:0 !important; background:#fff !important; }
+  .vn-place, .vn-place * { color:#000 !important; background:none !important; }
+  .vn-place-printhead { display:block; margin:0 0 .6rem; font-size:9pt; border-bottom:2px solid #000; padding-bottom:.3rem; }
+  .vn-place-printtitle { font-size:16pt; font-weight:700; margin:0 0 .15rem; }
+  .vn-place-printhead p { margin:0; }
+  .vn-place-crumbs, .vn-place-jump, .vn-place-actions, .vn-place-more, .vn-place-cta,
+  .vn-place-help, .vn-place-chips, .vn-place-section:has(.vn-place-chips) { display:none !important; }
+  .vn-place-summary { border:1px solid #000 !important; padding:.4rem .6rem; margin:0 0 .6rem; font-size:9pt; }
+  .vn-place-extra { display:block !important; }
+  .vn-place-section { margin:0 0 .6rem !important; }
+  .vn-place .vn-intro-heading { font-size:12pt !important; margin:.4rem 0 .3rem !important; break-after:avoid; }
+  .vn-place-list { display:block !important; columns:2; column-gap:.3in; }
+  .vn-place-item { border:0 !important; border-bottom:1px solid #bbb !important; padding:.2rem 0 !important; break-inside:avoid; font-size:8.5pt; line-height:1.25; }
+  .vn-place-name { font-size:9.5pt; margin:0 !important; }
+  .vn-place-name a { text-decoration:none; }
+  .vn-place-meta, .vn-place-desc, .vn-place-phone, .vn-place-url { font-size:8.5pt !important; margin:0 !important; }
+  .vn-place-url { display:block; }
+  .vn-visually-hidden { display:none !important; }
+  .vn-place-updated { font-size:8pt; margin-top:.5rem; }
+}

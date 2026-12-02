@@ -1,0 +1,8 @@
+{
+  "name": "villagenotes-org",
+  "private": true,
+  "description": "Build tools for villagenotes.org. The site itself is static and needs none of this to run.",
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

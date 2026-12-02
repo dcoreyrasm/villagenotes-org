@@ -31,6 +31,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install the QR code library
+        run: npm ci --no-audit --no-fund
+
       - name: Build pages from the live listings
         run: node scripts/build-place-pages.js
 
