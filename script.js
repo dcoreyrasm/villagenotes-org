@@ -1271,8 +1271,63 @@
     companionship:['companion', 'friendly visiting'],
     vet:          ['veterinary', 'veterinarian'],
     veterinary:   ['vet', 'veterinarian'],
-    senior:       ['older adult', 'elder']
+    senior:       ['older adult', 'elder'],
+
+    // Who a listing serves. There is no field for this, so these words let a
+    // search find a program by the group it is for, using the words the
+    // listings themselves use. Counted against the live data 2026-12-01.
+    // "shelter" is deliberately not a homelessness synonym: it also matches
+    // ten animal shelters. "asd" and "gay" are out for the same reason.
+    veteran:      ['veterans', 'military'],
+    veterans:     ['veteran', 'military'],
+    military:     ['veteran', 'armed forces'],
+    refugee:      ['refugees', 'immigrant', 'resettlement'],
+    refugees:     ['refugee', 'immigrant'],
+    immigrant:    ['immigrants', 'immigration', 'refugee', 'citizenship', 'english as a second language'],
+    immigrants:   ['immigrant', 'immigration', 'refugee', 'citizenship'],
+    immigration:  ['immigrant', 'citizenship'],
+    citizenship:  ['immigrant', 'immigration'],
+    pregnant:     ['pregnancy', 'prenatal', 'postpartum'],
+    pregnancy:    ['pregnant', 'prenatal', 'postpartum'],
+    newborn:      ['postpartum', 'new parent'],
+    homeless:     ['homelessness', 'unhoused', 'emergency shelter', 'without a bed'],
+    homelessness: ['homeless', 'unhoused'],
+    unhoused:     ['homeless', 'homelessness'],
+    domestic:     ['domestic violence', 'family violence'],
+    abuse:        ['domestic violence', 'family violence', 'sexual assault'],
+    lgbtq:        ['lgbt'],
+    grandparent:  ['grandparents', 'kinship', 'relative caregiver'],
+    grandparents: ['grandparent', 'kinship', 'relative caregiver'],
+    kinship:      ['grandparent', 'relative caregiver'],
+    caregiver:    ['caregivers', 'caregiving', 'respite'],
+    caregivers:   ['caregiver', 'caregiving', 'respite'],
+    respite:      ['caregiver'],
+    disability:   ['disabilities', 'special needs', 'adaptive', 'inclusive'],
+    disabilities: ['disability', 'special needs', 'adaptive', 'inclusive'],
+    disabled:     ['disability', 'disabilities', 'special needs'],
+    autism:       ['autistic', 'developmental'],
+    deaf:         ['hard of hearing'],
+    blind:        ['low vision', 'visually impaired'],
+    elderly:      ['senior', 'older adult', 'elder', 'aging']
   };
+
+  // Tells Google Analytics what people search for and how many listings came
+  // back, once they stop typing. Searches that find nothing show which words
+  // the directory is missing, so they can be added to the list above or to a
+  // listing's tags. Only the words typed are sent, nothing else about the
+  // visitor, and nothing is sent when analytics is switched off.
+  var searchTimer = null;
+  function logSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      var term = state.search;
+      if (!term || term.length < 3 || window.__daOptOut) return;
+      var results = state.all.filter(matches).length;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'vn_search', search_term: term, search_results: results,
+                              search_track: state.track || 'Anyone' });
+    }, 1500);
+  }
 
   function searchTerms(value) {
     return String(value || '').trim().toLowerCase().split(/\s+/)
@@ -1792,6 +1847,7 @@
     el.search.addEventListener('input', function () {
       state.search = this.value.trim().toLowerCase();
       render();
+      logSearch();
     });
 
     el.track.addEventListener('change', function () {
