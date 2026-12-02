@@ -438,6 +438,12 @@
   // "Not Confirmed" is a real answer in this data and must not read as a yes.
   function yesish(v) { return v === 'Yes' || v === 'Limited / Selected Sites'; }
 
+  // Thirty days back from today, as YYYY-MM-DD, to compare with dateSubmitted.
+  var NEW_SINCE = (function () {
+    var d = new Date(Date.now() - 30 * 864e5);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  })();
+
   var FLAGS = {
     openNow:     function (r) { return ['Open','Rolling / Ongoing','Opening Soon'].indexOf(r.registrationStatus) !== -1; },
     care4Kids:   function (r) { return yesish(r.care4Kids); },
@@ -488,8 +494,31 @@
       return (r.languages || []).some(function (x) {
         return x !== 'English' && x !== 'Not Confirmed';
       });
-    }
+    },
+
+    // Listings added in the last 30 days, by the date the record was
+    // submitted. Records without a date are older imports, so they never
+    // count as new.
+    newlyAdded: function (r) { return !!r.dateSubmitted && r.dateSubmitted >= NEW_SINCE; },
+
+    // Teens & High School. Each reads the opportunity types and topics the
+    // listing names, so "not stated" stays out rather than reading as "no".
+    teenPaid:       function (r) { return anyOf(r.teenOpportunity, ['Paid Youth Employment']); },
+    teenHandsOn:    function (r) { return anyOf(r.teenOpportunity, ['Internship', 'Apprenticeship', 'Certification Program', 'Counselor in Training']); },
+    teenCareer:     function (r) { return anyOf(r.teenOpportunity, ['Career Exploration']) || anyOf(r.programTopics, ['Health Careers']); },
+    teenCollege:    function (r) { return anyOf(r.teenOpportunity, ['College Readiness']) || anyOf(r.programTopics, ['College Readiness']); },
+    teenLeadership: function (r) { return anyOf(r.teenOpportunity, ['Leadership Program', 'Volunteer Placement']) || anyOf(r.programTopics, ['Leadership', 'Mentoring']); },
+    teenStem:       function (r) { return anyOf(r.programTopics, ['STEM', 'Coding', 'Robotics']); },
+
+    // Pet Care & Resources, by the animals a listing says it serves.
+    petDogs:  function (r) { return anyOf(r.animals, ['Dogs', 'Puppies']); },
+    petCats:  function (r) { return anyOf(r.animals, ['Cats', 'Kittens']); },
+    petOther: function (r) { return anyOf(r.animals, ['Exotic Pets', 'Birds', 'Small Animals (rabbits, rodents)']); }
   };
+
+  function anyOf(list, wanted) {
+    return Array.isArray(list) && list.some(function (x) { return wanted.indexOf(x) !== -1; });
+  }
 
   // Phone numbers in the contact line become tap-to-call links, so somebody
   // on a phone can call straight from the card. The number shown is exactly
@@ -874,6 +903,9 @@
                 var av = a.lastVerified || a.dateSubmitted || '';
                 var bv = b.lastVerified || b.dateSubmitted || '';
                 return bv.localeCompare(av) || byName(a, b);
+              },
+    newest:   function (a, b) {
+                return String(b.dateSubmitted || '').localeCompare(String(a.dateSubmitted || '')) || byName(a, b);
               }
   };
 
@@ -1717,6 +1749,17 @@
     // block goes if neither group has anything.
     var groups = document.querySelectorAll('.vn-check-group[data-toggle-group]');
     Array.prototype.forEach.call(groups, function (g) {
+      // Track-specific groups (teens, pets) only appear once that track is
+      // chosen, so the panel stays short for everyone else. Anything left
+      // switched on inside a group that goes away is switched off.
+      if (g.dataset.track && g.dataset.track !== state.track) {
+        Array.prototype.forEach.call(g.querySelectorAll('input[data-flag]'), function (b) {
+          b.checked = false;
+          delete state.flags[b.dataset.flag];
+        });
+        g.hidden = true;
+        return;
+      }
       g.hidden = !g.querySelector('.vn-toggle:not([hidden])');
     });
     countGroups();

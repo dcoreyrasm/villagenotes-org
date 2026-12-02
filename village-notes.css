@@ -1165,3 +1165,9 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-es-help { border:1px solid var(--line); border-left:4px solid var(--coral); padding:1.1rem 1.3rem; margin-bottom:2rem; }
 .vn-es-help .vn-place-chips { margin-bottom:0; }
 .vn-es .vn-steps li { margin-bottom:.4rem; }
+
+/* Filters that have nothing to offer for the chosen track stay hidden. The
+   More filters layout rule above is more specific than .vn-toggle[hidden],
+   so it needs its own hidden rule. */
+main .vn-morefilters .vn-check-list .vn-toggle[hidden],
+.vn-check-group[hidden] { display:none; }

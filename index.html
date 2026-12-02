@@ -50,7 +50,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
   <link rel="apple-touch-icon" href="/village-notes-icon.png" />
   <link rel="stylesheet" href="/styles.css?v=202612012145" />
-  <link rel="stylesheet" href="/village-notes.css?v=202612012140" />
+  <link rel="stylesheet" href="/village-notes.css?v=202612020215" />
   <!-- Microsoft Clarity -->
   <script type="text/javascript">if(!window.__daOptOut){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xdrtc0i2un");}</script>
 </head>
@@ -375,6 +375,7 @@
               <option value="detail">Most complete listings</option>
               <option value="needs">Listings that need info</option>
               <option value="verified">Recently checked</option>
+              <option value="newest">Newest first</option>
             </select>
           </div>
 
@@ -440,9 +441,15 @@
              switched on while it is closed. County is derived from the town a
              listing sits in or says it serves, never from the county line. -->
         <details class="vn-morefilters" id="vn-more">
-          <summary><span class="vn-mf-title">More filters</span><span class="vn-mf-hint">Free, walk-ins, evenings, county and more</span><span class="vn-group-on" id="vn-more-on" aria-live="polite"></span></summary>
+          <summary><span class="vn-mf-title">More filters</span><span class="vn-mf-hint">New listings, free, walk-ins, evenings, county and more</span><span class="vn-group-on" id="vn-more-on" aria-live="polite"></span></summary>
           <div class="vn-mf-body">
           <p class="vn-filter-note">Most listings don&rsquo;t say yet whether they&rsquo;re free, take walk-ins, or help in other languages. These filters only find the ones that say so. If a listing doesn&rsquo;t say, call and ask.</p>
+            <fieldset class="vn-check-group" id="vn-group-new" data-toggle-group>
+              <legend>New to Village Notes</legend>
+              <div class="vn-check-list">
+            <label class="vn-toggle"><input type="checkbox" data-flag="newlyAdded" /><span>Added in the last 30 days</span></label>
+              </div>
+            </fieldset>
             <fieldset class="vn-check-group" id="vn-group-help" data-toggle-group>
               <legend>Help offered</legend>
               <div class="vn-check-list">
@@ -465,6 +472,25 @@
             <label class="vn-toggle"><input type="checkbox" data-flag="weekends" /><span>Open weekends</span></label>
             <label class="vn-toggle"><input type="checkbox" data-flag="openNow" /><span>Registration open</span></label>
             <label class="vn-toggle"><input type="checkbox" data-flag="upcomingEvent" /><span>Has an upcoming date</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="vn-check-group" id="vn-group-teens" data-toggle-group data-track="Teens &amp; High School" hidden>
+              <legend>For teens</legend>
+              <div class="vn-check-list">
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenPaid" /><span>Paid jobs</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenHandsOn" /><span>Internships, apprenticeships &amp; certifications</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenCareer" /><span>Career exploration</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenCollege" /><span>College readiness</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenLeadership" /><span>Leadership &amp; volunteering</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="teenStem" /><span>STEM &amp; coding</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="vn-check-group" id="vn-group-pets" data-toggle-group data-track="Pet Care &amp; Resources" hidden>
+              <legend>For pets</legend>
+              <div class="vn-check-list">
+            <label class="vn-toggle"><input type="checkbox" data-flag="petDogs" /><span>Dogs &amp; puppies</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="petCats" /><span>Cats &amp; kittens</span></label>
+            <label class="vn-toggle"><input type="checkbox" data-flag="petOther" /><span>Birds, small animals &amp; exotic pets</span></label>
               </div>
             </fieldset>
             <fieldset class="vn-check-group" id="vn-group-county">
@@ -699,7 +725,7 @@
     <p class="footer-base">&copy; 2026 Darice Corey, LLC. All rights reserved. Village Notes is a project of Darice Corey, LLC. Speaking, consulting, and workshops outside my Yale role are offered through Darice Corey, LLC.</p>
   </footer>
 
-  <script src="/script.js?v=202612012130" defer></script>
+  <script src="/script.js?v=202612020210" defer></script>
   <script>
     // Sends the Village Notes updates signup to MailerLite without leaving the page.
     (function () {
