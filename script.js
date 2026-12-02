@@ -782,8 +782,31 @@
       '<div class="vn-card-foot">' +
         (links.length ? '<div class="vn-card-links">' + links.join('') + '</div>' : '') +
         (source.length ? '<p class="vn-card-source">' + esc(source.join(' &middot; ')).replace(/&amp;middot;/g, '&middot;') + '</p>' : '') +
+        reportLink(r) +
       '</div>' +
     '</article>';
+  }
+
+  // "Report a problem": families often learn first that a place closed or a
+  // number changed. The link opens a short Airtable form with the listing's
+  // name, town and record ID already filled in, so the report lands in the
+  // Listing Reports table tied to the right row. The ID field stays hidden.
+  var REPORT_FORM = 'https://airtable.com/appxUByKs5ULrDZQp/pagCu728SVD6iFVnQ/form';
+  function reportUrl(r) {
+    var q = [
+      'prefill_Listing=' + encodeURIComponent(r.name || ''),
+      'prefill_Town=' + encodeURIComponent(r.town || ''),
+      'prefill_Listing%20ID=' + encodeURIComponent(r.id || ''),
+      'hide_Listing%20ID=true'
+    ];
+    return REPORT_FORM + '?' + q.join('&');
+  }
+  function reportLink(r) {
+    var es = (document.documentElement.lang || '').slice(0, 2) === 'es';
+    var label = es ? 'Reportar un problema' : 'Report a problem';
+    return '<p class="vn-card-report"><a href="' + esc(reportUrl(r)) + '" target="_blank" rel="noopener noreferrer"' +
+      ' aria-label="' + esc(label + ': ' + (r.name || '')) + ' (' + (es ? 'se abre en una pestaña nueva' : 'opens in a new tab') + ')"' +
+      ' data-report-id="' + esc(r.id || '') + '">' + label + '</a></p>';
   }
 
   /* ---------- turning a dead end into a contribution ---------- */

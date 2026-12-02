@@ -138,6 +138,7 @@ function phoneOf(r) {
 }
 const telOf = p => 'tel:' + p.replace(/(?:ext\.?|x).*$/i, '').replace(/[^\d+]/g, '');
 
+const REPORT_FORM = 'https://airtable.com/appxUByKs5ULrDZQp/pagCu728SVD6iFVnQ/form';
 function listItem(r, extra) {
   const url = safeUrl(r.website);
   const phone = phoneOf(r);
@@ -152,6 +153,7 @@ function listItem(r, extra) {
     (phone ? '<p class="vn-place-phone"><a href="' + esc(telOf(phone)) + '">' + esc(phone) + '</a></p>' : '') +
     (longDate(r.lastVerified) ? '<p class="vn-place-checked">Last checked ' + esc(longDate(r.lastVerified + 'T12:00:00')) + '</p>' : '') +
     (url ? '<p class="vn-place-url">' + esc(url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</p>' : '') +
+    '<p class="vn-place-report"><a href="' + esc(REPORT_FORM + '?prefill_Listing=' + encodeURIComponent(r.name || '') + '&prefill_Town=' + encodeURIComponent(r.town || '') + '&prefill_Listing%20ID=' + encodeURIComponent(r.id || '') + '&hide_Listing%20ID=true') + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc('Report a problem: ' + r.name + ' (opens in a new tab)') + '">Report a problem</a></p>' +
   '</li>';
 }
 

@@ -1175,3 +1175,11 @@ main .vn-morefilters .vn-check-list .vn-toggle[hidden],
 /* WCAG 1.4.3: Spanish-pages link on the dark purple submit section */
 section.vn-submit-section .vn-es-link a { color:#e9d5ff; text-underline-offset:3px; }
 section.vn-submit-section .vn-es-link a:hover, section.vn-submit-section .vn-es-link a:focus-visible { color:#fff; }
+
+/* "Report a problem" link on listing cards and place-page lists: small and
+   quiet so it never competes with the listing's own links. Hidden in print. */
+.vn-card-report, .vn-place-report { margin:.35rem 0 0; font-size:.75rem; }
+.vn-card-report a, .vn-place-report a { color:var(--muted); text-decoration:underline; text-underline-offset:2px; }
+.vn-card-report a:hover, .vn-card-report a:focus-visible,
+.vn-place-report a:hover, .vn-place-report a:focus-visible { color:inherit; }
+@media print { .vn-card-report, .vn-place-report { display:none !important; } }
