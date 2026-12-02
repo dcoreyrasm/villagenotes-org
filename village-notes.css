@@ -1183,3 +1183,20 @@ section.vn-submit-section .vn-es-link a:hover, section.vn-submit-section .vn-es-
 .vn-card-report a:hover, .vn-card-report a:focus-visible,
 .vn-place-report a:hover, .vn-place-report a:focus-visible { color:inherit; }
 @media print { .vn-card-report, .vn-place-report { display:none !important; } }
+
+/* Home hero on desktop (2026-12-01): the language picker moves up beside the
+   logo instead of taking a row of its own above it, the band starts closer to
+   the nav, and the intro text runs the full width of the container. Phones
+   and tablets keep the stacked layout. */
+@media (min-width: 1024px) {
+  .vn-hero:not(.vn-page-hero) { padding-top:2rem; }
+  .vn-hero:not(.vn-page-hero) > .container { position:relative; }
+  .vn-hero:not(.vn-page-hero) .vn-lang {
+    position:absolute; top:0; right:3rem; margin:0; max-width:calc(100% - 3rem - 30rem);
+  }
+  .vn-hero:not(.vn-page-hero) .vn-hero-lede,
+  .vn-hero:not(.vn-page-hero) .vn-hero-signup { max-width:none; }
+}
+/* "Páginas en español" on the dark band: readable in both themes. */
+.vn-hero .vn-es-link a { color:#e9d5ff; text-underline-offset:3px; }
+.vn-hero .vn-es-link a:hover, .vn-hero .vn-es-link a:focus-visible { color:#fff; }
