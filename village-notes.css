@@ -1200,3 +1200,14 @@ section.vn-submit-section .vn-es-link a:hover, section.vn-submit-section .vn-es-
 /* "Páginas en español" on the dark band: readable in both themes. */
 .vn-hero .vn-es-link a { color:#e9d5ff; text-underline-offset:3px; }
 .vn-hero .vn-es-link a:hover, .vn-hero .vn-es-link a:focus-visible { color:#fff; }
+
+/* Footer lines up with the page content (2026-12-01): the columns and the
+   copyright line use the same 1100px container width as the body, and the
+   three link columns spread across it instead of leaving an empty fourth. */
+footer[role="contentinfo"] > .footer-cols,
+footer[role="contentinfo"] > .footer-base {
+  width:100%; max-width:calc(1100px - 6rem); margin-left:auto; margin-right:auto;
+}
+@media (min-width: 901px) {
+  footer[role="contentinfo"] > .footer-cols { grid-template-columns:repeat(3, 1fr); }
+}
