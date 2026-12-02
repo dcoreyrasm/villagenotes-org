@@ -1159,3 +1159,4 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-ctpl-page .vn-steps li { margin-bottom:.5rem; }
 .vn-ctpl-page .vn-place-section > p { margin:0 0 1rem; }
 .vn-ctpl-logos img.vn-ctpl-logo-partner { height:129px; }
+.vn-place-checked { font-size:.8rem; color:var(--muted); margin:.35rem 0 0; }

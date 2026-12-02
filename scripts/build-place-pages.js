@@ -150,6 +150,7 @@ function listItem(r, extra) {
     (meta ? '<p class="vn-place-meta">' + meta + '</p>' : '') +
     (has(r.specificType) ? '<p class="vn-place-desc">' + esc(clip(r.specificType, 170)) + '</p>' : '') +
     (phone ? '<p class="vn-place-phone"><a href="' + esc(telOf(phone)) + '">' + esc(phone) + '</a></p>' : '') +
+    (longDate(r.lastVerified) ? '<p class="vn-place-checked">Last checked ' + esc(longDate(r.lastVerified + 'T12:00:00')) + '</p>' : '') +
     (url ? '<p class="vn-place-url">' + esc(url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</p>' : '') +
   '</li>';
 }

@@ -700,6 +700,13 @@
     if (has(r.submittedBy)) source.push('Submitted by ' + r.submittedBy);
     var when = formatDate(r.dateSubmitted);
     if (when) source.push(when);
+    // When the listing was last checked against its source, on every card,
+    // in the same small footer line so it informs without crowding. Food and
+    // shopping cards already show it as a row above, so it is not repeated.
+    // Listings never checked since they were added show nothing here rather
+    // than a date that would overstate it.
+    var checked = formatDate(r.lastVerified);
+    if (checked && !(foodTrack || isShopping)) source.push('Last checked ' + checked);
 
     var notes = '';
     if (has(r.notes)) {
