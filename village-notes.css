@@ -1151,3 +1151,9 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
   .vn-visually-hidden { display:none !important; }
   .vn-place-updated { font-size:8pt; margin-top:.5rem; }
 }
+
+/* Connecticut Paid Leave partnership page */
+.vn-ctpl-logos { display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; margin:0 0 2rem; padding:1.25rem 1.5rem; background:#fff; border-radius:10px; border-left:6px solid #0045ab; width:fit-content; }
+.vn-ctpl-logos img { height:108px; width:auto; display:block; }
+.vn-ctpl-x { font-size:2rem; color:#0045ab; font-weight:300; }
+.vn-ctpl-page .vn-steps li { margin-bottom:.5rem; }
