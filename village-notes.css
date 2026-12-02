@@ -1171,3 +1171,7 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
    so it needs its own hidden rule. */
 main .vn-morefilters .vn-check-list .vn-toggle[hidden],
 .vn-check-group[hidden] { display:none; }
+
+/* WCAG 1.4.3: Spanish-pages link on the dark purple submit section */
+section.vn-submit-section .vn-es-link a { color:#e9d5ff; text-underline-offset:3px; }
+section.vn-submit-section .vn-es-link a:hover, section.vn-submit-section .vn-es-link a:focus-visible { color:#fff; }

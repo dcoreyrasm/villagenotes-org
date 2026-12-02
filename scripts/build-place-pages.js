@@ -344,6 +344,15 @@ async function handout(t, rows, statewide, updated) {
     footer p { margin: 0 0 .25rem; }
     .h-url { font-weight: 700; font-size: 11pt; }
     .h-small { font-size: 8pt; color: #333; }
+    @media screen and (max-width: 8in) {
+      .h-bar { margin: .75rem; flex-wrap: wrap; }
+      .sheet { width: auto; min-height: 0; margin: 0 .5rem 1.5rem; padding: 1rem; font-size: 11pt; }
+      header { flex-direction: column; align-items: flex-start; gap: .5rem; }
+      .h-brand { text-align: left; }
+      .h-cols { columns: 1; }
+      footer { flex-wrap: wrap; gap: 1rem; }
+      .h-phone { white-space: normal; }
+    }
     @media print {
       body { background: #fff; }
       .h-bar { display: none; }
