@@ -1160,3 +1160,8 @@ section.vn-contact-section { padding:3.5rem 0 4rem; }
 .vn-ctpl-page .vn-place-section > p { margin:0 0 1rem; }
 .vn-ctpl-logos img.vn-ctpl-logo-partner { height:129px; }
 .vn-place-checked { font-size:.8rem; color:var(--muted); margin:.35rem 0 0; }
+.vn-es-link { margin:.4rem 0 0; font-size:.85rem; }
+.vn-es-switch { margin:0 0 1rem; font-size:.9rem; text-align:right; }
+.vn-es-help { border:1px solid var(--line); border-left:4px solid var(--coral); padding:1.1rem 1.3rem; margin-bottom:2rem; }
+.vn-es-help .vn-place-chips { margin-bottom:0; }
+.vn-es .vn-steps li { margin-bottom:.4rem; }
