@@ -26,7 +26,7 @@ p, li, span, h1, h2, h3, h4 { word-break:normal; overflow-wrap:break-word; hyphe
 /* NAV */
 /* Scoped to the site header. A bare `nav` selector also catches the <nav>
    landmarks in the footer, which then get fixed to the top of the page. */
-nav[aria-label="Main navigation"] { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:1.2rem 3rem; background:var(--nav-bg); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+nav[aria-label="Main navigation"], nav[aria-label="Navegación principal"] { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:1.2rem 3rem; background:var(--nav-bg); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
 .nav-name { font-family:var(--serif); font-size:1.1rem; color:var(--cream); text-decoration:none; flex-shrink:0; display:inline-flex; align-items:center; gap:.6rem; }
 .nav-mark { width:34px; height:34px; display:block; }
 .nav-right { display:flex; align-items:center; gap:1.75rem; }
@@ -329,7 +329,7 @@ footer p { font-size:.78rem; color:var(--muted); }
 
 @media (max-width:1200px) {
   :root { --header-h: 4rem; }
-  nav[aria-label="Main navigation"] { padding:1.1rem 1.5rem; }
+  nav[aria-label="Main navigation"], nav[aria-label="Navegación principal"] { padding:1.1rem 1.5rem; }
   .nav-right { gap:.9rem; }
   .nav-toggle { display:flex; }
   .nav-links {
