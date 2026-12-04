@@ -11,7 +11,7 @@ The Village Notes page, served at https://villagenotes.org.
 
 | Address | What is on it |
 |---|---|
-| `/` | Find Help: the directory, the "Need help now?" box, scholarships and the coloring book |
+| `/` | Find Help: the directory, the "Need help now?" box and the coloring book |
 | `/about/` | About Village Notes |
 | `/need-help-now/` | Crisis and urgent support numbers |
 | `/add-a-resource/` | How to add a listing, with the Submit a Resource and Suggest a Correction buttons |
