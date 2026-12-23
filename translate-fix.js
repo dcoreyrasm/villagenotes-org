@@ -1,6 +1,7 @@
 /* Runs before Google Translate, only when a visitor has picked another
    language. Two jobs:
-   1. Keep the names Village Notes, Instagram and Threads as they are.
+   1. Keep the names Village Notes, Instagram and Threads as they are
+      where they stand alone, like the menu and footer headings.
    2. Keep the emergency buttons correct. Google was joining the number and
       its label into one sentence ("Peligro del 911"). Spanish uses wording
       written by hand; other languages translate the label on its own. */
@@ -38,31 +39,21 @@
 
   document.querySelectorAll('.nav-name, .vn-hero-logo').forEach(keep);
 
-  var NAMES = /(Village Notes|Instagram|Threads)/;
-  function protect(root) {
-    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (t) {
-        var p = t.parentElement;
-        return NAMES.test(t.nodeValue) && p && !p.closest('script,style,noscript,option,textarea,.notranslate,[translate="no"]')
-          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-      }
-    });
-    var found = [];
-    while (walk.nextNode()) found.push(walk.currentNode);
-    found.forEach(function (t) {
-      var parts = t.nodeValue.split(NAMES);
-      var frag = document.createDocumentFragment();
-      parts.forEach(function (part, i) {
-        if (!part) return;
-        if (i % 2) {
-          var s = document.createElement('span');
-          s.textContent = part; keep(s); frag.appendChild(s);
-        } else frag.appendChild(document.createTextNode(part));
-      });
-      t.parentNode.replaceChild(frag, t);
-    });
-  }
-  protect(document.body);
+  /* Only where the name stands alone. Inside a sentence Google already
+     keeps it, and marking it there breaks the spacing. */
+  var NAME = /^\s*(Village Notes|Instagram|Threads)\s*$/;
+  document.querySelectorAll('h2, h3, a, span, strong').forEach(function (el) {
+    if (!el.children.length && NAME.test(el.textContent)) {
+      if (el.tagName !== 'A') { keep(el); return; }
+      var s = document.createElement('span');
+      s.textContent = el.textContent.trim(); keep(s);
+      el.textContent = ''; el.appendChild(s);
+    }
+  });
+  document.querySelectorAll('.vn-hero-follow-label').forEach(function (el) {
+    if (lang === 'es') { el.textContent = 'Siga a Village Notes'; el.lang = 'es'; }
+    keep(el);
+  });
 
   /* The browser tab title and screen reader labels can't be split up, so
      in Spanish the name is put back after Google changes it. */
