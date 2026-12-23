@@ -182,7 +182,7 @@
                alt="Village Notes: Connecticut Care Directory. People, resources, stronger communities." />
         </h1>
         <p class="vn-hero-lede">This is a searchable list of childcare, camps, high schools and teen programs, elder care, pet care, food assistance, and free and low-cost health and dental care across Connecticut, built from official state listings and public sources. Families and caregivers add what those records leave out: the hours a place is really open, how long the waitlist runs, and what it costs. Search it, filter it, and add what you know.</p>
-        <p class="vn-hero-signup">Want to hear when new resources and dates are added? <a href="/updates/">Get Village Notes updates</a>.</p>
+        <p class="vn-hero-signup">Want to hear when new resources and dates are added? <a href="#vn-updates">Get Village Notes updates</a>.</p>
         <div class="vn-hero-follow">
           <p class="vn-hero-follow-label">Follow Village Notes</p>
           <ul class="vn-social" aria-label="Village Notes on social media">
@@ -572,9 +572,28 @@
       </div>
     </section>
 
-
-
-
+    <!-- Village Notes Updates signup. Posts to the MailerLite form
+         "Village Notes Updates Signup" (group: Village Notes Updates) through
+         the vn-updates-form script at the end of this page. MailerLite sends a
+         confirmation email first, so nobody is added without confirming. -->
+    <section class="vn-updates-section" id="vn-updates" aria-labelledby="vn-updates-heading">
+      <div class="container">
+        <p class="section-label">Stay in the Loop</p>
+        <h2 class="section-heading" id="vn-updates-heading">Get <span class="pop-mark">Village Notes updates</span>.</h2>
+        <p class="section-sub">Every other Thursday, I'll email you new Connecticut care resources and dates coming up, like registration openings and open houses.</p>
+        <form id="vn-updates-form" class="contact-form list-signup" action="https://assets.mailerlite.com/jsonp/2474527/forms/202322533642405434/subscribe" method="post" aria-label="Village Notes updates signup">
+          <div class="form-row">
+            <div class="form-group"><label for="vnu-name">First Name</label><input type="text" id="vnu-name" name="fields[name]" autocomplete="given-name" placeholder="Jane" /></div>
+            <div class="form-group"><label for="vnu-email">Email</label><input type="email" id="vnu-email" name="fields[email]" autocomplete="email" placeholder="jane@example.com" required aria-required="true" /></div>
+          </div>
+          <input type="hidden" name="ml-submit" value="1" />
+          <input type="hidden" name="anticsrf" value="true" />
+          <button type="submit" class="btn-primary btn-pop">Send Me Updates</button>
+          <p id="vnu-status" class="list-signup-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="list-signup-fine">It's free, and you can unsubscribe anytime. You'll get a quick email first to confirm your signup. <a href="https://www.daricecorey.com/privacy.html">Read the privacy page</a>.</p>
+      </div>
+    </section>
 
   </main>
 
