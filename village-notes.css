@@ -606,6 +606,12 @@ section.vn-submit-section { background:#2d1f4e; padding:5rem 0; }
   list-style:none; margin:.85rem 0 0; padding:0;
   display:flex; flex-wrap:wrap; gap:.3rem;
 }
+.vn-tags li { overflow-wrap:anywhere; max-width:100%; box-sizing:border-box; }
+.vn-extra-tags > summary { cursor:pointer; padding:.4rem 0; font-size:.9rem; }
+.vn-extra-tags > summary:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+.vn-extra-tags .vn-tags { margin-top:.2rem; }
+@media print { .vn-extra-tags { display:none; } }
+
 .vn-tags li {
   /* Matched to .vn-badge-chip rather than set smaller: a tag should not be the
      least readable thing on the card, and 10.6px was already at the floor. */
