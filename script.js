@@ -1313,24 +1313,6 @@
     elderly:      ['senior', 'older adult', 'elder', 'aging']
   };
 
-  // Tells Google Analytics what people search for and how many listings came
-  // back, once they stop typing. Searches that find nothing show which words
-  // the directory is missing, so they can be added to the list above or to a
-  // listing's tags. Only the words typed are sent, nothing else about the
-  // visitor, and nothing is sent when analytics is switched off.
-  var searchTimer = null;
-  function logSearch() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () {
-      var term = state.search;
-      if (!term || term.length < 3 || window.__daOptOut) return;
-      var results = state.all.filter(matches).length;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'vn_search', search_term: term, search_results: results,
-                              search_track: state.track || 'Anyone' });
-    }, 1500);
-  }
-
   function searchTerms(value) {
     return String(value || '').trim().toLowerCase().split(/\s+/)
       .filter(Boolean)
@@ -1849,7 +1831,6 @@
     el.search.addEventListener('input', function () {
       state.search = this.value.trim().toLowerCase();
       render();
-      logSearch();
     });
 
     el.track.addEventListener('change', function () {
@@ -1899,10 +1880,10 @@
   /* ---------- remembering where the visitor was ----------
 
      A refresh should not throw away a search. What is being looked for --
-     the words, who it is for, the town, the filters, the sort -- lives in the
-     address bar, so a refresh, the Back button and a copied link all land on
-     the same results. How the page looks -- which sections are open, how many
-     listings have been shown, how far down the visitor had scrolled -- is
+     the words, who it is for, the town, the filters, the sort -- is kept in
+     the browser's history entry, so a refresh and the Back button land on the
+     same results. Links that carry a search still work. How the page looks --
+     which sections are open, how many listings have been shown, how far down the visitor had scrolled -- is
      kept for this tab only, in sessionStorage, and quietly does nothing if
      the browser refuses storage. */
   var SAVE_KEYS = { q: 'q', who: 'who', need: 'need', town: 'town', county: 'county', only: 'only', sort: 'sort' };
@@ -1929,8 +1910,12 @@
     if (state.page > 0) q.set('page', String(state.page + 1));
     if (state.sort && state.sort !== 'name') q.set(SAVE_KEYS.sort, state.sort);
     var qs = q.toString();
-    var url = location.pathname + (qs ? '?' + qs : '') + location.hash;
-    if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', url);
+    // Kept in this history entry, not in the address, so analytics never
+    // sees what someone searched for. Refresh and Back still restore it.
+    var saved = {};
+    for (var key in history.state) saved[key] = history.state[key];
+    saved.vn = qs;
+    history.replaceState(saved, '');
 
     countActive();
   }
@@ -1975,7 +1960,7 @@
   // against what the page offers so an old or hand-edited link cannot leave
   // a filter switched on that nothing on screen shows.
   function readState() {
-    var q = new URLSearchParams(location.search);
+    var q = new URLSearchParams((history.state && history.state.vn) || location.search);
     var words = q.get(SAVE_KEYS.q) || '';
     el.search.value = words;
     state.search = words.trim().toLowerCase();

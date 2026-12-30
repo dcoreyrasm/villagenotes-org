@@ -28,6 +28,21 @@
   <meta name="twitter:description" content="A crowdsourced directory of childcare, camps, high schools and teen programs, elder care, pet care, food assistance, and health and dental care across Connecticut." />
   <meta name="twitter:image" content="https://villagenotes.org/village-notes-family-card.jpg" />
   <meta name="twitter:image:alt" content="Village Notes, Connecticut Care Directory. Seven diverse families with children, grandparents, and pets beside the Village Notes logo." />
+  <!-- Takes search words and filters out of the address before any analytics
+       loads. script.js reads them back from history.state. -->
+  <script>
+    (function () {
+      try {
+        var rest = new URLSearchParams(location.search), found = new URLSearchParams();
+        ['q', 'who', 'need', 'town', 'county', 'only', 'sort', 'page'].forEach(function (k) {
+          if (rest.has(k)) { found.set(k, rest.get(k)); rest.delete(k); }
+        });
+        if (!found.toString()) return;
+        var left = rest.toString();
+        history.replaceState({ vn: found.toString() }, '', location.pathname + (left ? '?' + left : '') + location.hash);
+      } catch (e) {}
+    })();
+  </script>
   <script>window.__daOptOut=(function(){try{return localStorage.getItem('da-analytics-optout')==='1'}catch(e){return false}})();</script>
   <!-- Google Tag Manager (GTM-PKZWKR76). Loaded only when the visitor has not
        opted out of analytics (the da-analytics-optout flag above). -->
@@ -635,7 +650,7 @@
     <p class="footer-base">&copy; 2026 Darice Corey, LLC. All rights reserved. Village Notes is a project of Darice Corey, LLC. Speaking, consulting, and workshops outside my Yale role are offered through Darice Corey, LLC.</p>
   </footer>
 
-  <script src="/script.js?v=202612261758" defer></script>
+  <script src="/script.js?v=202612300210" defer></script>
   <script>
     // Sends the Village Notes updates signup to MailerLite without leaving the page.
     (function () {
