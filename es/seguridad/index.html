@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cómo maneja Village Notes la verificación de antecedentes, la privacidad y la seguridad." />
+  <title>Seguridad y privacidad | Village Notes</title>
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://villagenotes.org/es/seguridad/" />
+  <link rel="alternate" hreflang="en" href="https://villagenotes.org/safety/" />
+  <link rel="alternate" hreflang="es" href="https://villagenotes.org/es/seguridad/" />
+  <meta property="og:locale" content="es_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Seguridad y privacidad | Village Notes" />
+  <meta property="og:description" content="Cómo maneja Village Notes la verificación de antecedentes, la privacidad y la seguridad." />
+  <meta property="og:url" content="https://villagenotes.org/es/seguridad/" />
+  <!-- The rest of the site shares Darice's headshot. This page is about the
+       directory rather than its author, so it carries its own card: a picture
+       of the three tracks in one frame, which is the thing the page is for.
+       1200x628 is the 1.91:1 every platform crops to, so nothing is lost at
+       the edges. Absolute URLs are required -- scrapers do not resolve
+       relative paths. -->
+  <meta property="og:image" content="https://villagenotes.org/village-notes-family-card-es.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Village Notes, guía de Connecticut. Fotos de siete familias diversas con niños, abuelos y mascotas junto al logotipo de Village Notes." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Seguridad y privacidad | Village Notes" />
+  <meta name="twitter:description" content="Cómo maneja Village Notes la verificación de antecedentes, la privacidad y la seguridad." />
+  <meta name="twitter:image" content="https://villagenotes.org/village-notes-family-card-es.jpg" />
+  <meta name="twitter:image:alt" content="Village Notes, guía de Connecticut. Fotos de siete familias diversas con niños, abuelos y mascotas junto al logotipo de Village Notes." />
+  <script src="/consent.js"></script>
+  <!-- The rest of the site uses /favicon.svg. Village Notes carries its own
+       mark from the brand kit, cropped out of the supplied social avatar --
+       in that file the badge sits in the middle of a mostly empty 1080-pixel
+       square, which at tab size would have come out around five pixels of
+       note. This link replaces the site icon rather than sitting beside it:
+       browsers that support SVG prefer it, so an added PNG would never win. -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+  <link rel="apple-touch-icon" href="/village-notes-icon.png" />
+  <link rel="stylesheet" href="/styles.css?v=202612300930" />
+  <link rel="stylesheet" href="/village-notes.css?v=202612020405" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Ir al contenido principal</a>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('da-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <nav class="site-nav" aria-label="Navegación principal">
+    <a class="nav-name" href="/es/" aria-label="Village Notes, inicio"><img class="nav-mark" src="/village-notes-icon.png" alt="" width="34" height="34" /><span>Village Notes</span></a>
+    <div class="nav-right">
+      <ul class="nav-links" id="nav-links">
+        <li><a class="nav-top" href="/es/">Buscar ayuda</a></li>
+        <li><a class="nav-top" href="/browse/" hreflang="en">Por pueblo</a></li>
+        <li><a class="nav-top" href="/es/ayuda-ahora/">Ayuda ahora</a></li>
+        <li><a class="nav-top" href="/es/acerca/">Acerca de</a></li>
+        <li class="nav-group">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-sub-connect">Conectar</button>
+          <ul class="nav-sub" id="nav-sub-connect" hidden>
+            <li><a href="/contact/" hreflang="en">Contacto</a></li>
+            <li><a href="/updates/" hreflang="en">Recibir novedades</a></li>
+            <li><a href="https://www.instagram.com/villagenotesct/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (se abre en una pestaña nueva)">Instagram</a></li>
+            <li><a href="/partners/ct-paid-leave/" hreflang="en">Socios</a></li>
+            <li><a href="https://www.threads.com/@villagenotesct" target="_blank" rel="noopener noreferrer" aria-label="Threads (se abre en una pestaña nueva)">Threads</a></li>
+          </ul>
+        </li>
+      </ul>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Cambiar a modo claro">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a href="/add-a-resource/" class="nav-cta" hreflang="en">Agregar recurso</a>
+      <button type="button" class="nav-toggle" aria-label="Abrir o cerrar el menú" aria-expanded="false" aria-controls="nav-links" onclick="toggleNav(this)">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <script>
+    (function () {
+      var menu = document.getElementById('nav-links');
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.nav-group-btn'));
+      function closeGroups(except) {
+        groups.forEach(function (b) {
+          if (b === except) return;
+          b.setAttribute('aria-expanded', 'false');
+          document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+        });
+      }
+      groups.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var open = b.getAttribute('aria-expanded') !== 'true';
+          closeGroups(b);
+          b.setAttribute('aria-expanded', String(open));
+          document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+        });
+      });
+      window.toggleNav = function (btn) {
+        var open = menu.classList.toggle('open');
+        btn.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        if (!open) closeGroups();
+      };
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.site-nav')) closeGroups();
+      });
+      var themeBtn = document.getElementById('theme-toggle');
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      function current() {
+        var t = document.documentElement.getAttribute('data-theme');
+        return t || (mq.matches ? 'light' : 'dark');
+      }
+      function label() {
+        themeBtn.setAttribute('aria-label', current() === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+      }
+      themeBtn.addEventListener('click', function () {
+        var next = current() === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('da-theme', next); } catch (e) {}
+        label();
+      });
+      if (mq.addEventListener) mq.addEventListener('change', label);
+      label();
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var openBtn = groups.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+        if (openBtn) { closeGroups(); openBtn.focus(); }
+      });
+    })();
+  </script>
+
+
+  <main id="main-content">
+    <div class="vn-hero vn-page-hero">
+      <div class="container">
+        <p class="vn-es-switch" lang="en"><a href="/safety/" hreflang="en">English</a></p>
+        <p class="section-label">Seguridad y privacidad</p>
+        <h1 class="vn-page-title">Seguridad y privacidad</h1>
+      </div>
+    </div>
+    <section aria-label="Seguridad y privacidad">
+      <div class="container" style="max-width:760px;">
+        <h2 style="margin:1.75rem 0 .5rem;">Verificación de antecedentes</h2>
+        <p style="line-height:1.7;margin-bottom:.75rem;">Village Notes no verifica antecedentes, y aparecer en la lista no es una recomendación. Antes de elegir un servicio de cuidado, pregunte al proveedor a quién verifican, qué incluye la verificación y cuándo se hizo la última.</p>
+        <ul style="line-height:1.7;margin:0 0 .75rem 1.25rem;">
+          <li><strong>Cuidado infantil:</strong> Connecticut exige verificar los antecedentes del personal de los programas con licencia. Las reglas son distintas para los programas exentos de licencia, así que pregunte.</li>
+          <li><strong>Campamentos juveniles:</strong> En los campamentos con licencia, el estado verifica a los adultos contratados para cuidar a los niños o estar a solas con ellos.</li>
+          <li><strong>Ayuda en el hogar y acompañamiento:</strong> Las agencias deben evaluar a las personas antes de contratarlas. Puede pedir ver la verificación de la persona que irá a su casa. Consulte el registro de la agencia en <a href="https://www.elicense.ct.gov/">elicense.ct.gov</a>.</li>
+        </ul>
+        <h2 style="margin:1.75rem 0 .5rem;">Su privacidad</h2>
+        <p style="line-height:1.7;margin-bottom:.75rem;">Las herramientas de análisis permanecen desactivadas a menos que usted las acepte. Si envía un formulario o se inscribe para recibir novedades, yo recibo lo que usted escribe. No incluya detalles privados sobre un niño o una familia. Conservo las inscripciones por correo electrónico durante 12 meses. Para ver, corregir o eliminar su información, escriba a <a href="mailto:info@daricecorey.com">info@daricecorey.com</a>. <a href="/privacy/" hreflang="en">Lea la página completa de privacidad</a>.</p>
+        <h2 style="margin:1.75rem 0 .5rem;">Seguridad</h2>
+        <p style="line-height:1.7;margin-bottom:.75rem;">Uso servicios externos para los formularios y los correos. Ningún sitio web puede prometer seguridad total, así que comparta solo lo necesario. Si algo le parece mal, escríbame.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="footer-cols">
+      <nav class="footer-col" aria-labelledby="foot-vn">
+        <h2 id="foot-vn">Village Notes</h2>
+        <ul>
+          <li><a href="/es/acerca/">Acerca de</a></li>
+          <li><a href="/add-a-resource/" hreflang="en">Agregar un recurso</a></li>
+          <li><a href="/browse/" hreflang="en">Buscar por pueblo</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/es/">Buscar ayuda</a></li><li><a href="/" hreflang="en" lang="en">English</a></li>
+          <li><a href="/updates/">Get Updates</a></li>
+          <li><a href="/es/ayuda-ahora/">Ayuda ahora</a></li>
+          <li><a href="/partners/ct-paid-leave/">Partners</a></li>
+          <li><a href="/es/seguridad/">Seguridad y privacidad</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="foot-follow">
+        <h2 id="foot-follow">Síganos</h2>
+        <ul>
+          <li><a href="https://www.instagram.com/villagenotesct/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in new tab)">Instagram</a></li>
+          <li><a href="https://www.threads.com/@villagenotesct" target="_blank" rel="noopener noreferrer" aria-label="Threads (opens in new tab)">Threads</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="foot-creator">
+        <h2 id="foot-creator">Darice Corey, LLC</h2>
+        <ul>
+          <li><a href="https://www.daricecorey.com/my-story/" hreflang="en">Sobre Darice Corey</a></li>
+          <li><a href="https://www.daricecorey.com/business-independence-disclaimer/">Business Independence Statement</a></li>
+          <li><a href="https://www.daricecorey.com/classes.html">Classes &amp; Workshops</a></li>
+          <li><a href="https://www.daricecorey.com/">daricecorey.com</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <p class="footer-base">&copy; 2026 Darice Corey, LLC. Todos los derechos reservados. Village Notes es un proyecto de Darice Corey, LLC. Las charlas, consultorías y talleres fuera de mi puesto en Yale se ofrecen a través de Darice Corey, LLC.</p>
+  </footer>
+
+  <script src="/translate-fix.js?v=202612230830"></script>
+  <script>
+    (function () {
+      var sel = document.getElementById('vn-lang-select');
+      var note = document.getElementById('vn-lang-note');
+      if (!sel) return;
+      var m = document.cookie.match(/(?:^|; )googtrans=\/en\/([a-z-]+)/i);
+      var current = m ? m[1] : 'en';
+      sel.value = current;
+      function setCookie(v) {
+        var host = location.hostname, exp = v ? '' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        var val = v ? '/en/' + v : '';
+        ['', '; domain=' + host, '; domain=.' + host.replace(/^www\./, '')].forEach(function (d) {
+          ['/', '/village-notes/'].forEach(function (path) {
+            document.cookie = 'googtrans=' + val + '; path=' + path + d + exp;
+          });
+        });
+      }
+      sel.addEventListener('change', function () {
+        setCookie(null);
+        if (sel.value !== 'en') setCookie(sel.value);
+        location.reload();
+      });
+      if (current !== 'en') {
+        note.hidden = false;
+        window.vnGoogleTranslateInit = function () {
+          new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'es,ht,pt,ar,fr,zh-CN,pl', autoDisplay: false }, 'vn-gt');
+        };
+        var s = document.createElement('script');
+        s.src = 'https://translate.google.com/translate_a/element.js?cb=vnGoogleTranslateInit';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+    })();
+  </script>
+  <script src="/tracking.js?v=202612011815" defer></script>
+</body>
+</html>
